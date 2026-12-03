@@ -152,7 +152,7 @@ def render_slide(slide: dict, index: int, total: int, base: Path) -> str:
     else:
         content = "".join(rendered)
     return (
-        f'<section class="slide layout-{layout}" data-slide-id="{esc(slide["id"])}">'
+        f'<section class="slide layout-{layout}" data-slide-id="{esc(slide["id"])}" data-intensity="{esc(str(slide.get("intensity", "medium")))}">'
         f'<header class="heading"><h2>{esc(slide["title"])}</h2></header>'
         f'<div class="content" style="--block-count:{len(blocks)}">{content}</div>'
         f'<footer class="page-number">{index} / {total}</footer></section>')

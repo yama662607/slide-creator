@@ -7,7 +7,15 @@
   <style>@@CSS@@</style>
 </head>
 <body>
+  <button id="open-checks" class="checks-fab" type="button" title="Checks: タイトル通し読み・強弱確認 (C)">Checks (C)</button>
   <main class="overview">@@PAGES@@</main>
+  <dialog id="checks-dialog" aria-label="構成チェック（水平フロー・強弱）">
+    <div class="checks-head">
+      <strong>Horizontal Flow &amp; Intensity Checks</strong>
+      <button id="close-checks" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <ol id="checks-list" class="checks-list"></ol>
+  </dialog>
   <dialog id="detail" aria-label="スライドの拡大表示">
     <button id="close-detail" class="icon" aria-label="一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button id="previous" class="icon" aria-label="前のスライド"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>

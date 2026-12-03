@@ -31,7 +31,9 @@ review notes.
    Arrow buttons or arrow keys move between slides; the × button, Esc, or
    a click outside the slide returns to the grid. It embeds CSS,
    JavaScript, and local images and
-   opens without a server. Story notes (claim, question, bridge, status,
+   opens without a server. The **Checks** button (or the `C` key) lists all
+   titles in order with each slide's intensity badge (Horizontal Flow) and
+   flags two `strong` slides in a row; click a title to jump to that slide. Story notes (claim, question, bridge, status,
    omit) go only to `plan.md`, so they never mix with slide content. Review
    the two side by side.
 4. Open the HTML and export browser evidence:
@@ -95,6 +97,9 @@ text with verified content before using it in a real deck.
 - Optional story metadata: `claim`, `question`, `bridge`, `status`
   (unresolved items), and `omit` (text entries with reasons/destinations).
   They appear in `plan.md` only, never in the HTML.
+- Optional per-slide `intensity`: `strong` / `medium` / `quiet` (default
+  `medium`; see [pre-build-dialogue.md](pre-build-dialogue.md) §4). It only
+  drives the Checks view below and is not shown on the slide.
 - Optional style: physical `size.width/height` in inches; `theme.body_pt`,
   `title_pt`, `font_face`, and `accent` (hex color). Defaults: 10 ×
   5.625 inches, 18pt body, 28pt titles, Hiragino Kaku Gothic ProN.
@@ -132,7 +137,9 @@ visual inspection; browser geometry checks are not full visual certification.
 
 The renderer checks title/content invasion, elements/text outside their
 content region, image loading, and browser errors. It exits nonzero on those
-findings, but still writes images and the report for diagnosis. The report's
+findings, but still writes images and the report for diagnosis. Heuristic
+findings (currently two-column vertical imbalance) go to `layout_warnings`:
+they do not change the exit code, so read them in the report and judge them. The report's
 source hash identifies the input version represented by this HTML.
 
 ## Existing sources and hand edits

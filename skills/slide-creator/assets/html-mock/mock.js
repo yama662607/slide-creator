@@ -1,7 +1,32 @@
 const pages = Array.from(document.querySelectorAll(".page"));
 const detail = document.getElementById("detail");
 const detailPreview = document.getElementById("detail-preview");
+const checksDialog = document.getElementById("checks-dialog");
+const checksList = document.getElementById("checks-list");
 let current = 0;
+function openChecks() {
+  if (!checksDialog || !checksList) return;
+  checksList.innerHTML = "";
+  let prevIntensity = "";
+  pages.forEach((page, index) => {
+    const slide = page.querySelector(".slide");
+    const title = (slide.querySelector(".heading")?.textContent || "(no title)").trim();
+    const intensity = slide.dataset.intensity || "medium";
+    const li = document.createElement("li");
+    const warn = intensity === "strong" && prevIntensity === "strong" ? " [連続strong注意]" : "";
+    li.innerHTML = `<span class="badge badge-${intensity}">${intensity}</span> <span class="chk-title"></span><span class="chk-warn">${warn}</span>`;
+    li.querySelector(".chk-title").textContent = title;
+    li.onclick = () => { checksDialog.close(); showSlide(index); };
+    checksList.appendChild(li);
+    prevIntensity = intensity;
+  });
+  if (!checksDialog.open) checksDialog.showModal();
+}
+document.getElementById("open-checks")?.addEventListener("click", openChecks);
+document.getElementById("close-checks")?.addEventListener("click", () => checksDialog?.close());
+checksDialog?.addEventListener("click", event => {
+  if (event.target === checksDialog) checksDialog.close();
+});
 function fit(preview) {
   const slide = preview.querySelector(".slide");
   if (slide) slide.style.transform = "scale(" + preview.clientWidth / slide.offsetWidth + ")";
@@ -25,6 +50,11 @@ detail.addEventListener("click", event => {
   if (!event.target.closest(".preview, button")) detail.close();
 });
 document.addEventListener("keydown", event => {
+  if (event.key === "c" && !detail.open && !event.metaKey && !event.ctrlKey) {
+    if (checksDialog?.open) checksDialog.close();
+    else openChecks();
+    return;
+  }
   if (!detail.open) return;
   if (event.key === "ArrowRight") showSlide(current + 1);
   if (event.key === "ArrowLeft") showSlide(current - 1);

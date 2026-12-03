@@ -69,3 +69,17 @@ th, td { padding: .12in .08in; text-align: left; vertical-align: top; border-bot
 th { color: var(--accent); font-weight: 700; }
 .layout-free .content { display: block; }
 .layout-free .block { position: absolute; }
+
+.checks-fab{position:fixed;top:12px;right:16px;z-index:20;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:600 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+.checks-fab:hover{background:#f1f5f9}
+#checks-dialog{width:min(760px,92vw);max-height:82vh;border:1px solid #cbd5e1;border-radius:12px;padding:18px 22px;font-family:system-ui,sans-serif}
+#checks-dialog::backdrop{background:rgba(15,23,42,.45)}
+.checks-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.checks-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:68vh}
+.checks-list li{cursor:pointer;padding:6px 8px;border-radius:6px;line-height:1.4}
+.checks-list li:hover{background:#f1f5f9}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-right:6px;text-transform:uppercase}
+.badge-strong{background:#fee2e2;color:#991b1b}
+.badge-medium{background:#e0f2fe;color:#075985}
+.badge-quiet{background:#f1f5f9;color:#475569}
+.chk-warn{color:#b91c1c;font-size:12px;font-weight:700;margin-left:6px}

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -17,6 +18,7 @@ from playwright.sync_api import sync_playwright
 INSPECT = """
 () => {
   const issues = [];
+  const warnings = [];
   const tolerance = 2;
   const check = (rect, bounds, message) => {
     if (rect.width && rect.height && (
@@ -50,8 +52,31 @@ INSPECT = """
         check(img.getBoundingClientRect(), bounds, id + ": image outside content area");
       }
     }
+    // Check two-column vertical imbalance: 2 side-by-side blocks where one column leaves >120px empty gap and <40% height of the other.
+    const topBlocks = Array.from(body.children).filter(el => el.classList.contains("block"));
+    if (topBlocks.length === 2) {
+      const r0 = topBlocks[0].getBoundingClientRect();
+      const r1 = topBlocks[1].getBoundingClientRect();
+      const sideBySide = Math.abs(r0.left - r1.left) > Math.min(r0.width, r1.width) * 0.5;
+      if (sideBySide) {
+        const contentHeight = el => {
+          const children = Array.from(el.children);
+          if (!children.length) return el.getBoundingClientRect().height;
+          const top = Math.min(...children.map(c => c.getBoundingClientRect().top));
+          const bottom = Math.max(...children.map(c => c.getBoundingClientRect().bottom));
+          return Math.max(0, bottom - top);
+        };
+        const h0 = contentHeight(topBlocks[0]);
+        const h1 = contentHeight(topBlocks[1]);
+        const taller = Math.max(h0, h1);
+        const shorter = Math.min(h0, h1);
+        if (taller > 200 && shorter / taller < 0.4 && (taller - shorter) > 120) {
+          warnings.push(id + ": two-column vertical imbalance (" + Math.round(shorter) + "px vs " + Math.round(taller) + "px)");
+        }
+      }
+    }
   }
-  return [...new Set(issues)];
+  return { issues: [...new Set(issues)], warnings: [...new Set(warnings)] };
 }
 """
 
@@ -74,7 +99,9 @@ def render_mock(source: Path, out: Path, channel: str = "chrome") -> dict:
         # Inspect and capture unscaled slides; scaling would hide small overflows.
         page.add_style_tag(content=".overview{display:block}.page{width:var(--slide-w)!important}"
                                     ".page .slide{transform:none!important}")
-        issues = page.evaluate(INSPECT)
+        inspect_result = page.evaluate(INSPECT)
+        issues = inspect_result["issues"]
+        warnings = inspect_result["warnings"]
         slides = page.locator(".page .slide")
         for index in range(len(metadata["slide_ids"])):
             slides.nth(index).screenshot(path=str(out / f"slide-{index + 1:02d}.png"))
@@ -89,7 +116,7 @@ def render_mock(source: Path, out: Path, channel: str = "chrome") -> dict:
               document.querySelectorAll(".preview").forEach(fit);
             }""", start)
             page.locator(".overview").screenshot(path=str(out / f"overview-{start // 9 + 1:02d}.png"))
-        report = {**metadata, "layout_issues": issues, "browser_errors": errors,
+        report = {**metadata, "layout_issues": issues, "layout_warnings": warnings, "browser_errors": errors,
                   "pages": len(metadata["slide_ids"]),
                   "page_images": [f"slide-{i + 1:02d}.png" for i in range(len(metadata["slide_ids"]))],
                   "overview_images": [f"overview-{i + 1:02d}.png" for i in range(
@@ -108,6 +135,8 @@ def main() -> None:
     args = parser.parse_args()
     report = render_mock(args.html, args.out, args.channel)
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    for warning in report["layout_warnings"]:
+        print(f"WARNING: {warning}", file=sys.stderr)
     if report["layout_issues"] or report["browser_errors"]:
         raise SystemExit(1)
 

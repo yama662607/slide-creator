@@ -6,323 +6,66 @@ license: MIT
 
 # slide-creator
 
-A general-purpose PPTX toolkit for scientific/academic slide work. Two engines,
-four power tools, one build order.
+Scientific/academic PPTX toolkit with native LaTeX→OMML equations, auto-play video, animations, HTML storyboards, and safe PowerPoint hand-edit round-tripping.
 
-## First Classify the Task
+## 1. Classify the Task & Load Only Matching References
 
-Pick the smallest mode that solves the request, then read only the matching
-references:
+Pick the smallest mode that solves the request, then read only the linked references:
 
-- **Read/analyze**: inspect text/XML/images; do not load design rules unless
-  the user asks for design critique.
-- **Targeted edit**: preserve the existing deck's design; change only the
-  requested slide/object, then verify.
-- **Template-following**: clone-and-edit the supplied deck; the template is
-  the design system.
-- **Improve an existing hand-made deck** (no build script to regenerate
-  from): first ingest and understand the deck's own design
-  (`scripts/ingest_deck.py`), then make surgical edits that preserve it —
-  read [references/improving-existing-decks.md](references/improving-existing-decks.md).
-- **Poster** (A0/A1 academic poster; "ポスター", "ポスター発表"): one page read at
-  1–2 m, a different artifact from a talk. Read
-  [references/poster.md](references/poster.md) and use the `poster` profile.
-  - **New poster, no .pptx yet**: follow the step-by-step workflow in
-    poster.md §0 (intake → plan → build → gates → PDF QA → deliver). Do not
-    reuse talk slides.
-  - **A .pptx exists and the human may have edited it**: the saved file is the
-    master. Follow the hand-edit-first workflow in poster.md §10 (no
-    regeneration).
-- **New deck / broad restructuring**: plan the narrative, review an HTML
-  storyboard, then build the deck; read
-  [references/html-mock.md](references/html-mock.md).
-- **Mock only**: produce the Markdown/HTML storyboard and review evidence;
-  stop there unless the user also requests a PPTX.
-- **Round-trip collaboration**: when the user will manually adjust a generated
-  deck in PowerPoint and wants future regeneration to preserve those edits,
-  use a managed JS source block and read
-  [references/roundtrip.md](references/roundtrip.md).
+- **Read / analyze**: `uv run scripts/verify_deck.py deck.pptx --text` or unzip XML. Do not load design rules unless critique is requested.
+- **Targeted edit**: preserve existing design; edit only requested slides/objects (`references/editing.md`), then verify. Skip intake/brief gates.
+- **Template-following**: clone-and-edit the supplied deck (`references/template-following.md`). The template is the design system.
+- **Improve an existing hand-made deck**: ingest first (`scripts/ingest_deck.py`), then make surgical edits (`references/improving-existing-decks.md`).
+- **Poster (A0/A1; "ポスター")**: read [references/poster.md](references/poster.md) (`poster` profile; §0 for new posters, §10 for hand-edited masters).
+- **New deck / broad restructuring**:
+  1. **Pre-build dialogue & Proof gate**: read [references/pre-build-dialogue.md](references/pre-build-dialogue.md) (single-batch intake, "おまかせ"/non-interactive bypass, `deck-profile.md`, Ghost Deck + intensity rhythm, 1-slide Proof check).
+  2. **Content & visual plan**: read [references/content-planning.md](references/content-planning.md), [references/design-principles.md](references/design-principles.md), and [references/design-profiles.md](references/design-profiles.md).
+  3. **HTML storyboard**: generate static Markdown/HTML from the content plan (`scripts/build_mock.py` + `scripts/render_mock.py`; [references/html-mock.md](references/html-mock.md)) and inspect Horizontal Flow (`C` key) & layout checks before PPTX.
+  4. **Build PPTX**: use `pptxgenjs` with `bun` ([references/creating.md](references/creating.md)). Keep the build script beside the output `.pptx`.
+- **Mock only**: produce Markdown/HTML storyboard + `render_mock.py` QA report and stop.
+- **Round-trip collaboration**: use managed JS source blocks + `scid:` object names ([references/roundtrip.md](references/roundtrip.md)).
 
-For new decks, redesigns, and broad "make this presentation" requests, lock a
-lightweight brief before building: audience goal, live vs standalone
-consumption, visual source/template or desired look, required media/motion
-level, and the deck's proof objects (figures, charts, equations, images,
-videos). Ask only for missing information. For targeted edits, do not run a
-brief gate; preserve the supplied deck and make the requested change.
-
-Before writing slide code for a new deck, read
-[references/content-planning.md](references/content-planning.md) and write a
-compact content plan: claims, audience questions, proof objects, sources,
-transitions, and omission decisions. Then add the visual quality plan:
-profile, visual motif, palette roles, and slide-family rhythm. If either plan
-would fit any deck after replacing the topic words, revise it before coding.
-
-Make this plan visible as a static HTML storyboard before BUILD. Generate
-the Markdown view and HTML from the same content data, inspect the title
-sequence and rendered pages, then return adopted changes to that source.
-Read [references/html-mock.md](references/html-mock.md) for commands and
-flexible layouts. This is a pre-build step, not an extra approval requirement;
-keep targeted edits small and preserve the supplied template.
-
-## Quick Reference
-
-| Task | Approach |
-|------|----------|
-| Read / analyze a deck | `uv run scripts/verify_deck.py deck.pptx --text` or unzip + inspect XML |
-| Posters (new-poster steps §0, A0 setup, type scale, dpi, print export, hand-edit workflow §10) | read [references/poster.md](references/poster.md); `uv run scripts/poster_check.py poster.pptx`, `verify_deck.py poster.pptx --profile poster`, `scripts/poster_scaffold.mjs` |
-| Create a new deck | pptxgenjs — read [references/creating.md](references/creating.md) |
-| Build a Markdown/HTML storyboard from a content plan | `uv run scripts/build_mock.py deck-plan.json --out mock` — read [references/html-mock.md](references/html-mock.md) |
-| Export mock page/overview PNGs and browser layout report | `uv run scripts/render_mock.py mock/index.html --out mock/qa` |
-| Edit an existing deck | python-pptx + OOXML — read [references/editing.md](references/editing.md) |
-| Understand an existing hand-made deck (text+layout+media, optional thumbnails) | `uv run scripts/ingest_deck.py deck.pptx [--render qa/thumbs]` |
-| Follow a supplied template strictly | clone-and-edit — read [references/template-following.md](references/template-following.md) |
-| Sync PowerPoint hand edits back to source (tagged decks) | `scripts/sync_from_pptx.py` — read [references/roundtrip.md](references/roundtrip.md) |
-| Capture manual edits from untagged decks | `scripts/capture_edits.py` — read [references/capturing-manual-edits.md](references/capturing-manual-edits.md) |
-| Guard before overwriting a live/master deck (PowerPoint-open check + backup + untracked-edit gate) | `uv run scripts/safe_rebuild.py --deck LIVE.pptx --reference REF.pptx` — read [references/roundtrip.md](references/roundtrip.md) |
-| Dump per-shape layout (position/size/rotation/image sha1) | `uv run scripts/dump_layout.py deck.pptx [--slide N] [--json]` |
-| Extract embedded images/videos from a slide to files | `uv run scripts/extract_media.py deck.pptx --slide N --out DIR [--prefix NAME]` |
-| Normalize writer package metadata | `scripts/normalize_package.py` after BUILD, before verification |
-| Duplicate / delete slides safely | `scripts/clone_slide.py` (rels/media/orphans handled) |
-| Add native math equations | `scripts/add_equation.py` — read [references/equations.md](references/equations.md) |
-| Incremental equation derivation (zero shift) | `uv run scripts/reveal_equation.py deck.pptx --slide N --steps-json steps.json` |
-| Extract paper TeX/MD figures & rasterize to PNG | `uv run scripts/extract_paper_assets.py paper.tex --out-dir assets/figures` |
-| Scan stale template text & outdated years | `uv run scripts/scan_stale_terms.py deck.pptx` |
-| Embed a video | `scripts/add_video.py` — read [references/video.md](references/video.md) |
-| Check embedded video completeness (duration + last frame) | `uv run scripts/check_video.py deck.pptx --thumb qa/video` |
-| Transitions / shape animations | `scripts/animate.py` — read [references/animations.md](references/animations.md) |
-| Design foundations (any deck) | read [references/design-principles.md](references/design-principles.md) |
-| Genre rules (academic/business/lecture/poster) | read [references/design-profiles.md](references/design-profiles.md) |
-| Review / QA checklists & prohibitions | read [references/qa-checklist.md](references/qa-checklist.md) |
-| Layout geometry & anti-slop rules | read [references/layout-rules.md](references/layout-rules.md) |
-| Visual exhibits & 5 drawing methods | read [references/visual-exhibits.md](references/visual-exhibits.md) |
-| Japanese AI-slop vocabulary filter | read [references/ai-smell-lexicon.md](references/ai-smell-lexicon.md) |
-| High-fidelity visual QA artifact | `uv run scripts/powerpoint_pdf_qa.py deck.pptx --out qa/powerpoint-pdf --pdf-only` |
-| Approximate render of a few slides (PowerPoint busy/unavailable) | `uv run scripts/render_slides.py deck.pptx --slides 2,7 --out qa/approx` |
-| Japanese text fonts, single-line title reserve, font-size exceptions | read [references/text-readability.md](references/text-readability.md); `scripts/text_options.mjs` / `scripts/text_style.py` |
-| Final validation | `uv run scripts/verify_deck.py deck.pptx [--font-size-exceptions text-exceptions.json]` |
-
-Python command-line tools declare their dependencies inline (`uv run` resolves
-them); helper modules use the calling tool's environment. One-time setup for
-the equation converter: `cd scripts/omml && bun install`.
-
-Lists are always native PowerPoint lists. Never fake bullets or numbering
-with typed markers ("•", "1.", circled numbers) or detached marker shapes;
-use editable paragraph bullet/numbering properties instead.
-
-The static text gate rejects native slide body/table text below 16pt,
-including supported inherited sizes and saved autofit scaling. Deliberately
-small page numbers, source notes and auxiliary labels need an exact shape
-exception with a role and reason. Read
-[references/text-readability.md](references/text-readability.md); use the
-same exception file at PACKAGE and final VERIFY. A static pass does not
-replace font availability or text-fit checks in PowerPoint.
-
-## The Build Order (non-negotiable)
-
-PPTX features differ wildly in how fragile they are and how well QA tooling
-tolerates them. Work in this order — it exists because the fragile things
-must come after the things QA needs to see, and because non-PowerPoint render
-engines can distort or corrupt some features:
+## 2. The Build Order (Non-Negotiable)
 
 ```
 1. BUILD      deck structure + text + figures   (pptxgenjs or python-pptx)
-2. PACKAGE    normalize + structure/text gate     (normalize_package.py, then verify_deck.py)
-3. EQUATIONS  inject LaTeX-derived native math   (scripts/add_equation.py)
-4. VIDEO      normalize + embed videos           (scripts/add_video.py)
-5. VISUAL QA  PowerPoint PDF → inspect/review     (read-only! see below)
-6. ANIMATE    transitions + shape animations     (scripts/animate.py)
-7. VERIFY     structure/text checks, no rendering (scripts/verify_deck.py)
+2. PACKAGE    normalize + structure/text gate   (normalize_package.py → verify_deck.py)
+3. EQUATIONS  inject LaTeX-derived native math  (scripts/add_equation.py)
+4. VIDEO      normalize + embed videos          (scripts/add_video.py)
+5. VISUAL QA  PowerPoint PDF → fresh-eyes audit (read-only! powerpoint_pdf_qa.py)
+6. ANIMATE    transitions + shape animations    (scripts/animate.py)
+7. VERIFY     structure/text checks, no render  (scripts/verify_deck.py)
 ```
 
-Rules that follow from hard-won community evidence:
+### Invariant Rules
 
-- **Never let LibreOffice re-save a deck.** It has multiple known bugs that
-  silently destroy embedded video and can corrupt animations. LibreOffice is
-  only an approximate fallback renderer when PowerPoint is unavailable.
-- **Animations go in last.** LibreOffice can crash on some shape-animation
-  combinations, and visual QA cannot see animations anyway. After step 5, the
-  only permitted check is step 7 (structural, no rendering).
-- **Equations and video go in before visual QA** so the rendered images show
-  them (equations render approximately; video shows its poster frame).
-- **Normalize and verify immediately after BUILD.** Do not let equation or
-  video post-processing hide a broken first writer. Run
-  `normalize_package.py` to remove safe writer debris such as directory
-  entries and stale `[Content_Types].xml` overrides, then run
-  `verify_deck.py`. Fix anything still reported before adding equations,
-  videos, or animations.
+- **Never let LibreOffice re-save a deck** (destroys video, corrupts animations). LibreOffice is an approximate read-only fallback only when PowerPoint is unavailable; label such renders approximate and escalate to PowerPoint PDF export before judging slide quality.
+- **Animations go in last**; after step 6 only structural verification (`verify_deck.py`, no rendering) is permitted. When deleting animated shapes from a template, remove stale `<p:timing>` references.
+- **Design is not optional**: before building a deck a human will see, read `design-principles.md` and pick ONE profile in `design-profiles.md`. Plain black-on-white bullets and generic AI-slop styling both fail; the bar is the contact-sheet test (coherent system, varied rhythm, one claim and one dominant proof object per slide).
+- **Native lists only**: never fake bullets/numbers with typed `"•"`/`"1."`/circled numbers or detached shapes.
+- **16pt static text floor**: native slide body/table text `< 16pt` fails `verify_deck.py` unless explicitly listed in `--font-size-exceptions` ([references/text-readability.md](references/text-readability.md)).
+- **No verbal gate pass**: only script exit code `0` / clean JSON counts as passing a gate ([references/qa-checklist.md](references/qa-checklist.md)).
 
-## Reading Decks
+## 3. Quick Reference (Scripts & References)
 
-```bash
-uv run scripts/verify_deck.py deck.pptx --text     # per-slide text dump
-unzip -o deck.pptx -d unpacked/                     # raw XML access
-unzip -p deck.pptx ppt/slides/slide1.xml | xmllint --format - | head -100
-```
+| Phase / Need | Command or Reference |
+|---|---|
+| Pre-build dialogue, bypass, `deck-profile.md`, Proof | [references/pre-build-dialogue.md](references/pre-build-dialogue.md) |
+| Narrative & content plan / Japanese AI-slop filter | [references/content-planning.md](references/content-planning.md), [references/ai-smell-lexicon.md](references/ai-smell-lexicon.md) |
+| HTML storyboard + browser layout/imbalance QA | `uv run scripts/build_mock.py plan.json --out mock` → `uv run scripts/render_mock.py mock/index.html --out mock/qa` ([references/html-mock.md](references/html-mock.md)) |
+| Create / edit / template / existing deck | [references/creating.md](references/creating.md), [references/editing.md](references/editing.md), [references/template-following.md](references/template-following.md), [references/improving-existing-decks.md](references/improving-existing-decks.md) |
+| Design system, layout rules, visual exhibits | [references/design-principles.md](references/design-principles.md), [references/design-profiles.md](references/design-profiles.md), [references/layout-rules.md](references/layout-rules.md), [references/visual-exhibits.md](references/visual-exhibits.md) |
+| Japanese fonts, title reserve, 16pt exceptions | [references/text-readability.md](references/text-readability.md); `scripts/text_options.mjs`, `scripts/text_style.py` |
+| Equations (LaTeX → OMML) / incremental derivation | `uv run scripts/add_equation.py`, `uv run scripts/reveal_equation.py` ([references/equations.md](references/equations.md)) |
+| Video embed & completeness check | `uv run scripts/add_video.py`, `uv run scripts/check_video.py` ([references/video.md](references/video.md)) |
+| Animations & transitions | `uv run scripts/animate.py` ([references/animations.md](references/animations.md)) |
+| Safe rebuild / round-trip / manual edit capture | `scripts/safe_rebuild.py`, `scripts/sync_from_pptx.py`, `scripts/capture_edits.py` ([references/roundtrip.md](references/roundtrip.md), [references/capturing-manual-edits.md](references/capturing-manual-edits.md)) |
+| Package normalize / clone / inspect / stale scan | `scripts/normalize_package.py`, `scripts/clone_slide.py`, `scripts/ingest_deck.py`, `scripts/dump_layout.py`, `scripts/extract_media.py`, `scripts/extract_paper_assets.py`, `scripts/scan_stale_terms.py` |
+| Posters (A0/A1) | [references/poster.md](references/poster.md); `scripts/poster_check.py`, `scripts/poster_scaffold.mjs` |
+| High-fidelity Visual QA (PowerPoint PDF) | `uv run scripts/powerpoint_pdf_qa.py deck.pptx --out qa/powerpoint-pdf --pdf-only` + subagent audit ([references/qa-checklist.md](references/qa-checklist.md)) |
+| Final Verification | `uv run scripts/verify_deck.py deck.pptx [--font-size-exceptions exceptions.json]` |
 
-For a visual overview, render to images (see Visual QA below) and view them.
+## 4. Dependencies
 
-## Creating a New Deck
-
-Write a build script with **pptxgenjs** (run with `bun`). Read
-[references/creating.md](references/creating.md) before writing the first
-line — it covers layout geometry, text/bullet gotchas, charts, images, and
-the post-build rezip step.
-
-**Keep the build script next to the output** (e.g. `deck-build/build_deck.mjs`
-beside `progress-2026-07.pptx`). Decks are code: next week's meeting starts by
-editing this week's script, and any fix is a re-run instead of surgery on a
-binary file.
-
-Do not start from a blank theme plus bullets. Convert the quality plan into a
-contact-sheet plan first: cover, evidence slide families, dense/quiet rhythm,
-and the visual anchor for every content slide. Then implement.
-
-If the user may edit the deck in PowerPoint and continue iterating with the
-agent, make the build script round-trip ready from the beginning: put slide
-data in a managed JS block, set `objectName: "scid:<slide>.<shape>"` on
-generated shapes, initialize `.slide-creator/state.json`, and use
-`sync_from_pptx.py --apply` after manual edits. If the user adds new text,
-image, video, or equation objects by hand after the baseline, import them
-explicitly with `--import-untagged`, regenerate from source, then initialize
-state again from the regenerated deck.
-
-## Editing an Existing Deck
-
-Use **python-pptx** for content changes and OOXML surgery for what it can't
-reach. Read [references/editing.md](references/editing.md). Never rebuild a
-deck from scratch when the user supplied a template — inherit its design
-system.
-
-## Equations, Video, Animations — the Power Tools
-
-These three areas are where mainstream libraries fail silently. The bundled
-scripts encapsulate community-verified XML so you don't hand-roll it:
-
-```bash
-# LaTeX → native, double-click-editable PowerPoint equation
-# (display equations read right at 24-28pt; oversized equations look like posters)
-uv run scripts/add_equation.py deck.pptx --slide 2 \
-  --latex '\tau \sim \rho^{-1/2} e^{E_a / T_{\mathrm{eff}}}' \
-  --x 1 --y 2.5 --w 6 --h 1 --font-size 24
-
-# Normalize codec (H.264/AAC/CFR) and embed with poster + autoplay
-uv run scripts/add_video.py deck.pptx --slide 3 sim_rho08.mp4 \
-  --x 1 --y 1 --w 5 --h 3.75 --normalize --autoplay
-
-# Slide transition, and a fade-in on one shape
-uv run scripts/animate.py transition deck.pptx --slide 1 --type fade
-uv run scripts/animate.py shapes deck.pptx --slide 2          # list shape ids
-uv run scripts/animate.py effect deck.pptx --slide 2 --spid 4 \
-  --effect fade-in --trigger click
-```
-
-Each script has `--help`, and `--emit-xml` where applicable (prints the XML it
-would inject, so you can adapt it manually when the tool's assumptions don't
-fit). If a tool refuses an operation (e.g. a slide already has a complex
-timing tree), read its message — the refusal encodes a known corruption risk;
-work around it as the message suggests rather than forcing raw XML in.
-
-## Visual QA (step 5 — required for any deck a human will see)
-
-Export a read-only PDF through Microsoft PowerPoint for Mac, then inspect
-with fresh eyes. This is the default because PowerPoint PDF export preserves
-PowerPoint layout far more closely than LibreOffice/ONLYOFFICE/PPTX browser
-renderers. When handing off to an agent that can read PDFs directly, pass the
-PDF itself; do not make separate slide images the review contract.
-
-```bash
-uv run scripts/powerpoint_pdf_qa.py deck.pptx --out qa/powerpoint-pdf --pdf-only
-open qa/powerpoint-pdf/deck.pdf
-```
-
-The script stages the PPTX under PowerPoint's macOS container
-(`~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/slide-creator-export/`)
-before export, copies the PDF back to `--out`, then removes staged files on
-success. This avoids asking PowerPoint to read/write arbitrary project paths
-and should prevent Office's "Grant Access" dialog in normal use. The script
-refuses to run when PowerPoint already has an open presentation, and fails if
-PowerPoint appears to open the deck under a repaired or otherwise unexpected
-presentation name. If PowerPoint shows a repair dialog during QA, click
-Cancel and treat the deck as failed; Repair can hide the original bug. Close
-presentations first so the script cannot export the wrong active document.
-Concurrent QA runs are serialized with a lock because PowerPoint automation
-is single-app state. Use `--keep-staging` only when debugging a failed export.
-If you need a local human thumbnail/contact-sheet check, omit `--pdf-only`;
-the script will rasterize the PowerPoint PDF with PDFium as an implementation
-detail.
-
-Then have a **subagent** (not yourself — you will see what you expect, not
-what is there) inspect the exported PDF using the **ready-made QA prompt in
-[references/qa-checklist.md](references/qa-checklist.md)** and a Product
-Design-style audit discipline: every finding is tied to screenshot evidence,
-design/UX risks are separated from visible accessibility risks, and screenshot
-limits are named instead of guessed through. Every finding must cite a slide
-number/page from the PDF; screenshots or rendered pages are evidence, not
-decoration. Fix real, user-visible
-defects, re-render only affected slides, and **stop after one fix cycle**
-unless a new user-visible defect appeared.
-
-Before delivery, also run the final tests at the end of qa-checklist.md
-(title read-through, glance test, grayscale test, time sanity).
-
-Fallback: if PowerPoint for Mac is unavailable, render a PDF with LibreOffice
-or ONLYOFFICE and rasterize with PDFium, but label the result approximate and
-do not treat it as final visual truth. If those approximate renderers disagree
-or show formula/media drift, escalate to PowerPoint PDF export before judging
-slide quality.
-
-Font caveat: even with PowerPoint export, text can drift on another machine if
-the presentation uses fonts not installed there. Hiragino/Arial are safe on
-this Mac; equations use Cambria Math. For Windows-bound decks, choose fonts
-available there and inspect the target rendering. The single-line title
-reserve in [references/text-readability.md](references/text-readability.md)
-is a starting allowance, not a universal percentage or fit guarantee.
-
-## Final Verification (step 7)
-
-```bash
-uv run scripts/verify_deck.py deck.pptx
-```
-
-Checks ZIP/package structure, relationship integrity (every referenced media
-file exists), re-opens via python-pptx, scans for placeholder debris, and
-runs ffprobe on embedded media. It also rejects list-marker-looking text that
-was typed by hand instead of made as native PowerPoint bullets/numbering.
-Package checks include duplicate ZIP entries, stale `[Content_Types].xml`
-overrides, and empty or unresolved `r:id`/`r:embed`/`r:link` references. This
-is the only check allowed after animations are injected. Fix anything it
-reports before delivering.
-
-## Design (not optional)
-
-Two layers, read **before building** any deck a human will see:
-
-1. [references/design-principles.md](references/design-principles.md) —
-   universal, theory-grounded rules (cognitive load, hierarchy, contrast,
-   assertion-evidence). Apply always.
-2. [references/design-profiles.md](references/design-profiles.md) — pick the
-   ONE genre profile that matches the task (progress-meeting, journal-club,
-   conference-talk, consulting-deck, pitch, lecture, poster) and commit to the
-   visual system (dark-cover sandwich, role-based palette, stat callouts,
-   kickers, varied layouts, explicit Japanese font weights).
-
-A structurally perfect deck with plain black-on-white bullets is a *failed*
-deck here: the audience reads design as care. Equally failed is generic
-"AI-slop" styling — [references/qa-checklist.md](references/qa-checklist.md)
-lists the tells; every visual element must be traceable to this deck's
-content.
-
-The design standard is the contact-sheet test: at thumbnail size the deck
-should show a coherent system, varied slide rhythms, and a visible argument.
-At readable size each slide should have one claim, one dominant proof object,
-and no filler.
-
-## Dependencies
-
-- `uv` (Python scripts resolve their own deps via inline metadata)
-- `bun` + one-time `cd scripts/omml && bun install` (equation conversion)
-- `pptxgenjs` for new decks: `bun add pptxgenjs` in your build directory
-- Microsoft PowerPoint for Mac — high-fidelity visual QA PDF export
-- PDFium via `pypdfium2` (optional local PDF raster/contact-sheet path)
-- LibreOffice/ONLYOFFICE — approximate fallback visual QA only
-- `ffmpeg`/`ffprobe` — video normalization and verification
+- `uv` (Python scripts resolve deps via inline metadata) · `bun` + one-time `cd scripts/omml && bun install` · `pptxgenjs` (`bun add pptxgenjs`)
+- Microsoft PowerPoint for Mac (high-fidelity Visual QA PDF) · `pypdfium2` (optional local raster) · LibreOffice (fallback only) · `ffmpeg`/`ffprobe` (video)

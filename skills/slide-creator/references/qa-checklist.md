@@ -5,6 +5,13 @@ PowerPoint-exported PDF) and the **final pre-delivery review**. Principles behin
 every item: [design-principles.md](design-principles.md). Genre-specific
 expectations: [design-profiles.md](design-profiles.md).
 
+## Machine Gate Discipline (Never Bypass)
+
+- **No verbal gate pass**: never declare a gate "passed" in prose when `verify_deck.py` or `render_mock.py` exited non-zero. Only exit code `0` (and clean JSON report) counts as pass.
+- **No mental-only pre-check**: run the actual verification scripts rather than reasoning in your head that font sizes, layouts, or XML look fine.
+- **No verbal exemptions**: never waive a reported error as "expected tool behavior" in prose. Deliberate small labels must be recorded in an explicit `--font-size-exceptions` JSON file with role and reason.
+- **Template animation cleanup**: when deleting an animated shape from a template slide, also remove its `<p:timing>` element (or stale target references) so PowerPoint does not show a repair dialog.
+
 ## Ready-made visual-QA subagent prompt
 
 Export a PowerPoint PDF first (SKILL.md → Visual QA). Prefer
@@ -38,8 +45,13 @@ PART 1 — Mechanical defects (always fatal, report every instance):
   number/icon shapes standing in for an ordinary editable PowerPoint list
 - Equations rendered as garbage (this render is approximate — judge
   plausibility of the formula, not exact spacing)
+- Cross-slide inconsistency: titles at different y-heights or chart labels styled differently across slides of the same type
+- Broken words or split number+unit pairs across lines (e.g. "26" on one line and "M" or "nm" on the next)
 
 PART 2 — Design-system compliance:
+- Two-column vertical imbalance: one column full while the other leaves a
+  large empty void. Judge on the PowerPoint PDF; the HTML mock's
+  `render_mock.py` reports a heuristic version as non-fatal `layout_warnings`.
 - Contact-sheet test: at thumbnail size, does the deck show a coherent
   visual system, varied slide silhouettes, and a visible argument? Flag decks
   that look like the same card/grid template repeated with new text.
