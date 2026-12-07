@@ -117,13 +117,13 @@
     },
     {
       "path": "skills/molecular-blender/SKILL.md",
-      "sha256": "0005d945a9af46d3dfcca620afee514206b520f21ba760c1d2b78352e148fbff",
-      "size": 3926
+      "sha256": "66b9af49c4d5875e8510361cdf30f7cf8f6b8b42f4b4324f5299c95dc2a73031",
+      "size": 4015
     },
     {
       "path": "skills/molecular-blender/references/structures.md",
-      "sha256": "7524150d010f15c4df380d3831bebf885c2d33050efe042f5c6d43ce38c641f8",
-      "size": 6992
+      "sha256": "c7ea186bcea83fa16d4d82bf284c765972f9a65ad1453a78ff00f25706dfb363",
+      "size": 7699
     },
     {
       "path": "skills/molecular-blender/scripts/bridge.py",
@@ -144,6 +144,11 @@
       "path": "skills/molecular-blender/scripts/envelope.py",
       "sha256": "813462669924b9f0713b00e0fa0f57194d45d0621867a03cd6ded7c41012e3b8",
       "size": 743
+    },
+    {
+      "path": "skills/molecular-blender/scripts/figure.py",
+      "sha256": "783a15495fe3ff634bbbcb0c20bb69a1ad6cfd7240904436c25eb75d6e3a9cb9",
+      "size": 5575
     },
     {
       "path": "skills/molecular-blender/scripts/render.py",
