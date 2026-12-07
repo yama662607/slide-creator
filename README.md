@@ -11,6 +11,7 @@ skills/
   paper-download-kyoto-u/    Zotero 保存（v2: OA優先＋認証ブラウザ取得で paywall も対応）
   ncbi-pmc-skill/            PMC Open Access 確認（生物医学向け・任意）
   web-search-antigravity/    深掘りWeb検索（agy 必須・任意）
+  molecular-blender/         微小管・キネシン・DNA の実寸 Blender 部品と研究発表用映像
   slide-creator/             PowerPoint(.pptx) の作成・編集・検証（学術発表・ポスター向け）
 mcp/
   arxiv-mcp / semantic-scholar / crossref-mcp / doi-mcp の定義
@@ -18,6 +19,16 @@ docs/
   SETUP_FOR_AGENT.md   エージェントが実行する設定手順（ターミナル自動）
   MANUAL_STEPS.md      人手の作業（API key / Chrome 拡張 / Zotero / EZproxy）
 ```
+
+## 分子構造を Blender で使う
+
+[molecular-blender の手順](skills/molecular-blender/SKILL.md)で PDB の取得、鎖の選択、実寸 Blender 部品の保存、滑走アニメーションの生成ができます。ACM を使う場合は次のコマンドでホームの Codex に配布できます。対象は `-t claude` などに変更できます。
+
+```sh
+acm -H skill install https://github.com/yama662607/agent-tools/tree/main/skills/molecular-blender -t codex
+```
+
+更新は `acm skill outdated molecular-blender` で確認し、`acm -g skill update molecular-blender` で公開元から取り込みます。コピーで配布した環境は `acm -H skill update molecular-blender -t codex` で配置先にも反映できます。
 
 ## 使い方（役割分担）
 - **探索**: `arxiv-mcp`（arXiv）/ `semantic-scholar`（関連・引用・重要度）/ `web-search-antigravity`（深掘り・任意）。

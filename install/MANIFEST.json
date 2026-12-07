@@ -7,8 +7,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "978e078696ad2f3e9e42dedbfa5de5f0ff9123b690c3e59316cc7bfa5e3ca771",
-      "size": 3971
+      "sha256": "1033a2103acfb6bb66cfc31c9fc3b9be46decb12a13b21b2fc8eaabdc4e99cbb",
+      "size": 4829
     },
     {
       "path": "catalog/bundles.json",
@@ -112,8 +112,58 @@
     },
     {
       "path": "scripts/generate_install_docs.py",
-      "sha256": "cbeb89bf02e1b0a102cd7e2669ffcaa849d73caf2253ae544040f46aa940babb",
-      "size": 11407
+      "sha256": "2425ac3a24953dc72b823e2e877f45e2b40fedbb4f19b9b51efcf696a910a854",
+      "size": 11444
+    },
+    {
+      "path": "skills/molecular-blender/SKILL.md",
+      "sha256": "0005d945a9af46d3dfcca620afee514206b520f21ba760c1d2b78352e148fbff",
+      "size": 3926
+    },
+    {
+      "path": "skills/molecular-blender/references/structures.md",
+      "sha256": "7524150d010f15c4df380d3831bebf885c2d33050efe042f5c6d43ce38c641f8",
+      "size": 6992
+    },
+    {
+      "path": "skills/molecular-blender/scripts/bridge.py",
+      "sha256": "cee4c1020d76e0f71fb5c8633e8ad233fde7ee08bd5c5ff2edacf65ce608ec6f",
+      "size": 2768
+    },
+    {
+      "path": "skills/molecular-blender/scripts/build.py",
+      "sha256": "d6ddec369f2944ad100a69822e9f9a836ef06b731c31de740f2ca2f362b49207",
+      "size": 12915
+    },
+    {
+      "path": "skills/molecular-blender/scripts/duplex.py",
+      "sha256": "8d339faf3f6aefca67749802573b6b250b9d91ab52ea3931d3a03910a1ecda4f",
+      "size": 1352
+    },
+    {
+      "path": "skills/molecular-blender/scripts/envelope.py",
+      "sha256": "813462669924b9f0713b00e0fa0f57194d45d0621867a03cd6ded7c41012e3b8",
+      "size": 743
+    },
+    {
+      "path": "skills/molecular-blender/scripts/render.py",
+      "sha256": "bd47b49b272ae054c730107294dc5cac3735d3e2fe02c265f23583ef7410347d",
+      "size": 1749
+    },
+    {
+      "path": "skills/molecular-blender/scripts/structure_asset.py",
+      "sha256": "fa4e8c79a00ee344d76153a2c34cb93a5410c94ba84928c54b93bf5b78029f88",
+      "size": 1326
+    },
+    {
+      "path": "skills/molecular-blender/scripts/structures.py",
+      "sha256": "f0d0c835a14f737821fa2ce4df065c954cbe61a371ef68d5d7f78fe44b1a3809",
+      "size": 12315
+    },
+    {
+      "path": "skills/molecular-blender/scripts/surfaces.py",
+      "sha256": "8292f2ddb00cecf544ab658a26ebf0c677d39ebc18963d27e28db5df67b86140",
+      "size": 1314
     },
     {
       "path": "skills/slide-creator/SKILL.md",

@@ -36,6 +36,7 @@ MANIFEST_PATTERNS = [
     "scripts/check_install_docs.py",
     ".github/workflows/install-lint.yml",
     "skills/slide-creator/**/*",
+    "skills/molecular-blender/**/*",
 ]
 
 OS_COLUMNS = [
