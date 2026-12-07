@@ -117,8 +117,8 @@
     },
     {
       "path": "skills/molecular-blender/SKILL.md",
-      "sha256": "66b9af49c4d5875e8510361cdf30f7cf8f6b8b42f4b4324f5299c95dc2a73031",
-      "size": 4015
+      "sha256": "ad76e4c23a8f447ee5584fe5ff47f1c1cf0e9959803cf0a81f5e1b2f02b03f46",
+      "size": 4785
     },
     {
       "path": "skills/molecular-blender/references/structures.md",
@@ -127,13 +127,13 @@
     },
     {
       "path": "skills/molecular-blender/scripts/bridge.py",
-      "sha256": "cee4c1020d76e0f71fb5c8633e8ad233fde7ee08bd5c5ff2edacf65ce608ec6f",
-      "size": 2768
+      "sha256": "8205630c61c477d31e02b92ae0f5812c834149797322cd74eee78e35f705fc34",
+      "size": 2835
     },
     {
       "path": "skills/molecular-blender/scripts/build.py",
-      "sha256": "d6ddec369f2944ad100a69822e9f9a836ef06b731c31de740f2ca2f362b49207",
-      "size": 12915
+      "sha256": "abfa62b6318786ed415e5afd4a2d2e79d527f8d781f3b6e350ccaa00ae9665fd",
+      "size": 9244
     },
     {
       "path": "skills/molecular-blender/scripts/duplex.py",
@@ -151,9 +151,24 @@
       "size": 5575
     },
     {
+      "path": "skills/molecular-blender/scripts/motor_parts.py",
+      "sha256": "cc4aead1d08bb5afdd445c4aa5aeb9a5ac546eab93c3697f6c8c52ba53f3c4c2",
+      "size": 10204
+    },
+    {
+      "path": "skills/molecular-blender/scripts/prepare_anchor.py",
+      "sha256": "4d88b8bff4ac80f80ec683b7b2fce284a7a78fea6282ca6267521fc0e421153b",
+      "size": 1970
+    },
+    {
+      "path": "skills/molecular-blender/scripts/prepare_motor.py",
+      "sha256": "9a666a0820488b07c6c38f716e37b8549a0ecb3e1582089786b77bd822b93e0f",
+      "size": 6693
+    },
+    {
       "path": "skills/molecular-blender/scripts/render.py",
-      "sha256": "bd47b49b272ae054c730107294dc5cac3735d3e2fe02c265f23583ef7410347d",
-      "size": 1749
+      "sha256": "952503b1e059a804942526d70797f26bcf0bee1a814e2bcd566dbb5d2b4165c0",
+      "size": 1770
     },
     {
       "path": "skills/molecular-blender/scripts/structure_asset.py",
@@ -167,8 +182,23 @@
     },
     {
       "path": "skills/molecular-blender/scripts/surfaces.py",
-      "sha256": "8292f2ddb00cecf544ab658a26ebf0c677d39ebc18963d27e28db5df67b86140",
-      "size": 1314
+      "sha256": "a15c9addbba91f25f76a86b5a95461146717f9c8ec109ee67e5251a447361a0c",
+      "size": 1581
+    },
+    {
+      "path": "skills/molecular-blender/scripts/template_inputs.py",
+      "sha256": "36ee93abae91393cca09710cb8045e19cdde99e561a08ee478eb767157d36e98",
+      "size": 1028
+    },
+    {
+      "path": "skills/molecular-blender/scripts/verify_walking.py",
+      "sha256": "5a3d39a2162a34cb5029061cbe330be5b6c347abe12f53febf62f3b82a194fb2",
+      "size": 3823
+    },
+    {
+      "path": "skills/molecular-blender/scripts/walking.py",
+      "sha256": "b1174ba36a63d3fe19b53656e862435a84c71b4837788867ece9faea6df83999",
+      "size": 7556
     },
     {
       "path": "skills/slide-creator/SKILL.md",
