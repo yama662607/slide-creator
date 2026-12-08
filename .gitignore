@@ -4,3 +4,4 @@ __pycache__/
 browser_data/
 .DS_Store
 *.log
+node_modules/
