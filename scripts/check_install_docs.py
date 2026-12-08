@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_RELEASE = "v0.4.1"
+EXPECTED_RELEASE = "v0.4.2"
 REQUIRED_TARGET_OS = {"macos", "linux", "windows"}
 
 SECRET_PATTERNS = [
@@ -155,8 +155,20 @@ def check_install_guide() -> int:
     return 0
 
 
+def published_files(base: str) -> list[Path]:
+    """Files under base that git would publish; the whole tree outside a git checkout."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z", "--", base],
+            cwd=ROOT, capture_output=True, check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return [path for path in (ROOT / base).rglob("*") if path.is_file()]
+    return [ROOT / name for name in out.decode("utf-8").split("\0") if name]
+
+
 def check_no_node_modules() -> int:
-    bad = list((ROOT / "skills/slide-creator").glob("**/node_modules/**"))
+    bad = [path for path in published_files("skills/slide-creator") if "node_modules" in path.parts]
     if bad:
         return fail("node_modules must not be published under skills/slide-creator")
     return 0
@@ -164,12 +176,9 @@ def check_no_node_modules() -> int:
 
 def check_secret_scan() -> int:
     for base in SCAN_PATHS:
-        root = ROOT / base
-        if not root.exists():
+        if not (ROOT / base).exists():
             continue
-        for path in root.rglob("*"):
-            if not path.is_file():
-                continue
+        for path in published_files(base):
             rel = path.relative_to(ROOT).as_posix()
             if "__pycache__" in rel or rel.endswith(".pyc"):
                 continue

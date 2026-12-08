@@ -1,0 +1,25 @@
+{
+  "name": "slide-creator",
+  "displayName": "Slide Creator",
+  "version": "0.4.2",
+  "description": "Create, inspect, and edit PowerPoint (.pptx) decks with storyboard review, native equations, embedded videos, animations, and academic posters.",
+  "suggestedPrompts": [
+    "Make a 10-minute research talk deck from this paper",
+    "Fix the font sizes in this deck"
+  ],
+  "category": "Productivity",
+  "keywords": [
+    "powerpoint",
+    "pptx",
+    "slides",
+    "presentation",
+    "poster"
+  ],
+  "author": {
+    "name": "yama662607",
+    "url": "https://github.com/yama662607"
+  },
+  "homepage": "https://github.com/yama662607/slide-creator",
+  "repository": "https://github.com/yama662607/slide-creator",
+  "license": "MIT"
+}
