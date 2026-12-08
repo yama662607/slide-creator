@@ -2,6 +2,7 @@
 name: slide-creator
 description: "Create, inspect, and edit PowerPoint (.pptx) decks. For new decks and broad restructuring, review narrative and content selection with Markdown/HTML storyboards before PPTX. Supports native LaTeX-to-OMML equations, embedded videos, animations, and safe PowerPoint hand-edit workflows. Use for slide decks, presentations, academic talks, A0 academic posters (ポスター), 進捗報告, 論文紹介, スライド, and HTML slide mocks."
 license: MIT
+compatibility: "Needs uv and bun (run bun install once in scripts/omml). Microsoft PowerPoint for Mac gives the high-fidelity PDF check; LibreOffice is a read-only fallback. Video features need ffmpeg and ffprobe."
 ---
 
 # slide-creator

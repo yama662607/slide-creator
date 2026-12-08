@@ -12,7 +12,7 @@ dry-run requirements, verification, and rollback instructions.
 
 ## Stable Release
 
-These guides are prepared for `v0.4.1` from:
+These guides are prepared for `v0.4.2` from:
 
 - https://github.com/yama662607/slide-creator
 

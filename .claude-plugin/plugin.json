@@ -1,6 +1,6 @@
 {
   "name": "slide-creator",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "PowerPoint（.pptx）の作成・編集・検査。ストーリーボードでの事前確認、数式、動画、アニメーション、学術ポスターに対応",
   "skills": "./skills/",
   "author": {
@@ -10,5 +10,12 @@
   "homepage": "https://github.com/yama662607/slide-creator",
   "repository": "https://github.com/yama662607/slide-creator",
   "license": "MIT",
-  "keywords": ["powerpoint", "pptx", "slides", "presentation", "poster", "academic"]
+  "keywords": [
+    "powerpoint",
+    "pptx",
+    "slides",
+    "presentation",
+    "poster",
+    "academic"
+  ]
 }

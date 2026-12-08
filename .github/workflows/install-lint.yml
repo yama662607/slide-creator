@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+      - name: Validate plugin manifests
+        run: python -c "import glob, json; files = sorted(glob.glob('.claude-plugin/*.json') + glob.glob('.codex-plugin/*.json') + glob.glob('.agents/plugins/*.json') + glob.glob('.antigravity-plugin/*.json')); [json.load(open(p, encoding='utf-8')) for p in files]; print(len(files), 'manifests ok')"
       - name: Check generated install docs
         run: python scripts/generate_install_docs.py --check
       - name: Validate install docs

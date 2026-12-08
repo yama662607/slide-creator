@@ -1,7 +1,7 @@
 # Rollback slide-creator installs
 
 This document defines the rollback baseline for installs generated from
-`slide-creator` `v0.4.1`.
+`slide-creator` `v0.4.2`.
 
 For `slide-creator`, rollback is intentionally simple because the first
 installer only copies a skill directory and does not edit agent config files.

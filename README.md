@@ -1,8 +1,8 @@
 # slide-creator
 
-コーディングエージェント（Claude Code / Codex / Antigravity）で PowerPoint（.pptx）を作成・編集・検査するためのスキルです。新しい資料や大きな組み直しでは、Markdown / HTML のストーリーボードで構成と内容を確かめてから .pptx を作ります。LaTeX から PowerPoint ネイティブの数式への変換、動画の埋め込み、アニメーション、A0 の学術ポスター、人が PowerPoint で手直しした内容を安全に取り込む往復編集に対応しています。
+[English](README.en.md)
 
-An agent skill for creating, inspecting, and editing PowerPoint decks, with storyboard review before building, native equations, embedded videos, animations, academic posters, and safe round trips with hand edits in PowerPoint.
+コーディングエージェント（Claude Code / Codex / Antigravity / Grok）で PowerPoint（.pptx）を作成・編集・検査するためのスキルです。新しい資料や大きな組み直しでは、Markdown / HTML のストーリーボードで構成と内容を確かめてから .pptx を作ります。LaTeX から PowerPoint ネイティブの数式への変換、動画の埋め込み、アニメーション、A0 の学術ポスター、人が PowerPoint で手直しした内容を安全に取り込む往復編集に対応しています。
 
 ## インストール
 
@@ -18,6 +18,13 @@ npx skills add yama662607/slide-creator -g -a claude-code -a codex -a antigravit
 ```
 
 ```bash
+# Codex のプラグインとして
+codex plugin marketplace add https://github.com/yama662607/slide-creator
+codex plugin add slide-creator@slide-creator
+
+# Antigravity のプラグインとして
+agy plugin install https://github.com/yama662607/slide-creator
+
 # agent-config-manager (acm) を使っている場合
 acm skill install https://github.com/yama662607/slide-creator/tree/main/skills/slide-creator
 ```
