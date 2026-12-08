@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "slide-creator",
+  "description": "slide-creator のマーケットプレイス",
+  "owner": {
+    "name": "yama662607"
+  },
+  "plugins": [
+    {
+      "name": "slide-creator",
+      "description": "PowerPoint（.pptx）の作成・編集・検査。ストーリーボードでの事前確認、数式、動画、アニメーション、学術ポスターに対応",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/yama662607/slide-creator",
+      "repository": "https://github.com/yama662607/slide-creator",
+      "license": "MIT"
+    }
+  ]
+}

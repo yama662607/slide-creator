@@ -1,4 +1,4 @@
-# Install agent-tools
+# Install slide-creator
 
 Use these guides by copying the entire Markdown file into your local AI agent.
 Do not copy only a command block; the full file contains safety policy,
@@ -12,9 +12,9 @@ dry-run requirements, verification, and rollback instructions.
 
 ## Stable Release
 
-These guides are prepared for `v0.4.0` from:
+These guides are prepared for `v0.4.1` from:
 
-- https://github.com/yama662607/agent-tools
+- https://github.com/yama662607/slide-creator
 
 The installer agent must use the fixed release reference, not `main`, unless
 the user explicitly asks for a development install.

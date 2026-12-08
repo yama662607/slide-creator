@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "release": "v0.4.0",
-  "repository": "https://github.com/yama662607/agent-tools",
+  "release": "v0.4.1",
+  "repository": "https://github.com/yama662607/slide-creator",
   "default_branch": "main",
   "skills": [
     {
@@ -90,8 +90,8 @@
         }
       ],
       "writes": [
-        "macOS/Linux cache: ~/.agent-tools/cache/agent-tools/v0.4.0/<commit>/",
-        "Windows cache: %USERPROFILE%\\.agent-tools\\cache\\agent-tools\\v0.4.0\\<commit>",
+        "macOS/Linux cache: ~/.agent-tools/cache/slide-creator/v0.4.1/<commit>/",
+        "Windows cache: %USERPROFILE%\\.agent-tools\\cache\\slide-creator\\v0.4.1\\<commit>",
         "selected target agent skill directory from supported_agents.target_paths"
       ],
       "manual_steps": [

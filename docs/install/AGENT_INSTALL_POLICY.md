@@ -1,7 +1,7 @@
 # Agent Install Policy
 
 This policy is mandatory for any AI agent installing tools from
-`agent-tools`.
+`slide-creator`.
 
 ## Consent Gate
 

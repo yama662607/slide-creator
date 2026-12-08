@@ -7,28 +7,28 @@
     },
     {
       "path": "README.md",
-      "sha256": "1033a2103acfb6bb66cfc31c9fc3b9be46decb12a13b21b2fc8eaabdc4e99cbb",
-      "size": 4829
+      "sha256": "498e1b1731835abbba8f2a239dd85fb36c59c2be36e7b0a8845b875caf391172",
+      "size": 2929
     },
     {
       "path": "catalog/bundles.json",
-      "sha256": "31f415fd94a0ec122e5c775e3dba36788ea7afe2141b8fe0bea300b7729e8221",
-      "size": 127
+      "sha256": "9668ba9b63b8dd7822c8f819f1a4b8d49a9493ab5270dd3fd43be5664101a48c",
+      "size": 129
     },
     {
       "path": "catalog/mcp.json",
-      "sha256": "51ff90fc2a38f6860fe1343a5664a04698a4fa76c4160d3a890382732aa5cd46",
-      "size": 131
+      "sha256": "87726fa7be4c3f0f17ed164191bc0651c450d0237bd05c0a43368705c6516846",
+      "size": 133
     },
     {
       "path": "catalog/skills.json",
-      "sha256": "948f1704b500758e905d36a227fc138ea744027ee997d5fdce0d48e10ab1c791",
-      "size": 4629
+      "sha256": "ed7bb0d2209591ea2735a41939cd10e0a2e527e2edb4df64d34e4dfdabb75dd1",
+      "size": 4635
     },
     {
       "path": "docs/install/AGENT_INSTALL_POLICY.md",
-      "sha256": "642f243605ad10b8f05680cded2ef3679f431f9d9c371d00f67466ed33b8f869",
-      "size": 3963
+      "sha256": "34c226c5fd33eee7104c2747aaf3c969396ecc87b6475eda05fb866fb2d950a2",
+      "size": 3965
     },
     {
       "path": "docs/install/TARGET_ANTIGRAVITY.md",
@@ -92,113 +92,28 @@
     },
     {
       "path": "install/README.md",
-      "sha256": "c71db158f6bf0b3b303d29e3d81464031d0297630a496c66f456f47176301623",
-      "size": 1312
+      "sha256": "f3f86848312caefb02e04123f7cf0bae2150e1a6ba052822f9a9dbbfb0c47947",
+      "size": 1316
     },
     {
       "path": "install/ROLLBACK.md",
-      "sha256": "7b8576efe0b27fba49b7052e4d59b27e89f4a3eac480a7fdbbb583144fe1c813",
-      "size": 915
+      "sha256": "279659e90a12f84e300da498c52ba47481ed9a970a940bc10e0dc738e39528cf",
+      "size": 919
     },
     {
       "path": "install/skills/slide-creator.md",
-      "sha256": "c1db0f853f7756e0aaa98557cf8e654a98f9185c497e660f543900fe19a1b756",
-      "size": 4859
+      "sha256": "770a9750255cd7723837eeb3df533d33b4225ca5f611c54c910ed5e26bd43846",
+      "size": 4871
     },
     {
       "path": "scripts/check_install_docs.py",
-      "sha256": "4a9b8472ba6fbf23d5366cdf84d39550a4597f7977ed680ea4696bd5a164aee8",
+      "sha256": "320e47f4e86c0bf74e29d8e32794d6846ebf3830553c572bd144e0c5d42309da",
       "size": 7007
     },
     {
       "path": "scripts/generate_install_docs.py",
-      "sha256": "2425ac3a24953dc72b823e2e877f45e2b40fedbb4f19b9b51efcf696a910a854",
-      "size": 11444
-    },
-    {
-      "path": "skills/molecular-blender/SKILL.md",
-      "sha256": "ad76e4c23a8f447ee5584fe5ff47f1c1cf0e9959803cf0a81f5e1b2f02b03f46",
-      "size": 4785
-    },
-    {
-      "path": "skills/molecular-blender/references/structures.md",
-      "sha256": "c7ea186bcea83fa16d4d82bf284c765972f9a65ad1453a78ff00f25706dfb363",
-      "size": 7699
-    },
-    {
-      "path": "skills/molecular-blender/scripts/bridge.py",
-      "sha256": "8205630c61c477d31e02b92ae0f5812c834149797322cd74eee78e35f705fc34",
-      "size": 2835
-    },
-    {
-      "path": "skills/molecular-blender/scripts/build.py",
-      "sha256": "abfa62b6318786ed415e5afd4a2d2e79d527f8d781f3b6e350ccaa00ae9665fd",
-      "size": 9244
-    },
-    {
-      "path": "skills/molecular-blender/scripts/duplex.py",
-      "sha256": "8d339faf3f6aefca67749802573b6b250b9d91ab52ea3931d3a03910a1ecda4f",
-      "size": 1352
-    },
-    {
-      "path": "skills/molecular-blender/scripts/envelope.py",
-      "sha256": "813462669924b9f0713b00e0fa0f57194d45d0621867a03cd6ded7c41012e3b8",
-      "size": 743
-    },
-    {
-      "path": "skills/molecular-blender/scripts/figure.py",
-      "sha256": "783a15495fe3ff634bbbcb0c20bb69a1ad6cfd7240904436c25eb75d6e3a9cb9",
-      "size": 5575
-    },
-    {
-      "path": "skills/molecular-blender/scripts/motor_parts.py",
-      "sha256": "cc4aead1d08bb5afdd445c4aa5aeb9a5ac546eab93c3697f6c8c52ba53f3c4c2",
-      "size": 10204
-    },
-    {
-      "path": "skills/molecular-blender/scripts/prepare_anchor.py",
-      "sha256": "4d88b8bff4ac80f80ec683b7b2fce284a7a78fea6282ca6267521fc0e421153b",
-      "size": 1970
-    },
-    {
-      "path": "skills/molecular-blender/scripts/prepare_motor.py",
-      "sha256": "9a666a0820488b07c6c38f716e37b8549a0ecb3e1582089786b77bd822b93e0f",
-      "size": 6693
-    },
-    {
-      "path": "skills/molecular-blender/scripts/render.py",
-      "sha256": "952503b1e059a804942526d70797f26bcf0bee1a814e2bcd566dbb5d2b4165c0",
-      "size": 1770
-    },
-    {
-      "path": "skills/molecular-blender/scripts/structure_asset.py",
-      "sha256": "fa4e8c79a00ee344d76153a2c34cb93a5410c94ba84928c54b93bf5b78029f88",
-      "size": 1326
-    },
-    {
-      "path": "skills/molecular-blender/scripts/structures.py",
-      "sha256": "f0d0c835a14f737821fa2ce4df065c954cbe61a371ef68d5d7f78fe44b1a3809",
-      "size": 12315
-    },
-    {
-      "path": "skills/molecular-blender/scripts/surfaces.py",
-      "sha256": "a15c9addbba91f25f76a86b5a95461146717f9c8ec109ee67e5251a447361a0c",
-      "size": 1581
-    },
-    {
-      "path": "skills/molecular-blender/scripts/template_inputs.py",
-      "sha256": "36ee93abae91393cca09710cb8045e19cdde99e561a08ee478eb767157d36e98",
-      "size": 1028
-    },
-    {
-      "path": "skills/molecular-blender/scripts/verify_walking.py",
-      "sha256": "5a3d39a2162a34cb5029061cbe330be5b6c347abe12f53febf62f3b82a194fb2",
-      "size": 3823
-    },
-    {
-      "path": "skills/molecular-blender/scripts/walking.py",
-      "sha256": "b1174ba36a63d3fe19b53656e862435a84c71b4837788867ece9faea6df83999",
-      "size": 7556
+      "sha256": "6777c579f27295bbd41624308d9948578fdb4aba002049e1507dc8d8bee319fb",
+      "size": 11417
     },
     {
       "path": "skills/slide-creator/SKILL.md",
@@ -491,8 +406,8 @@
       "size": 23775
     }
   ],
-  "release": "v0.4.0",
-  "repository": "https://github.com/yama662607/agent-tools",
+  "release": "v0.4.1",
+  "repository": "https://github.com/yama662607/slide-creator",
   "schema_version": 1,
   "self_hash_excluded": "install/MANIFEST.json"
 }

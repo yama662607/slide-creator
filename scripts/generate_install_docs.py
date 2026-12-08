@@ -36,7 +36,6 @@ MANIFEST_PATTERNS = [
     "scripts/check_install_docs.py",
     ".github/workflows/install-lint.yml",
     "skills/slide-creator/**/*",
-    "skills/molecular-blender/**/*",
 ]
 
 OS_COLUMNS = [
@@ -81,7 +80,7 @@ def render_readme(catalog: dict) -> str:
     release = catalog["release"]
     repo = catalog["repository"]
     lines = [
-        "# Install agent-tools",
+        "# Install slide-creator",
         "",
         "Use these guides by copying the entire Markdown file into your local AI agent.",
         "Do not copy only a command block; the full file contains safety policy,",
@@ -127,10 +126,10 @@ def render_readme(catalog: dict) -> str:
 
 def render_rollback(catalog: dict) -> str:
     release = catalog["release"]
-    return f"""# Rollback agent-tools installs
+    return f"""# Rollback slide-creator installs
 
 This document defines the rollback baseline for installs generated from
-`agent-tools` `{release}`.
+`slide-creator` `{release}`.
 
 For `slide-creator`, rollback is intentionally simple because the first
 installer only copies a skill directory and does not edit agent config files.
@@ -255,8 +254,8 @@ After `proceed`, fetch the fixed `{release}` release only. Use an
 OS-appropriate cache path like:
 
 ```text
-~/.agent-tools/cache/agent-tools/{release}/<commit>/
-%USERPROFILE%\\.agent-tools\\cache\\agent-tools\\{release}\\<commit>
+~/.agent-tools/cache/slide-creator/{release}/<commit>/
+%USERPROFILE%\\.agent-tools\\cache\\slide-creator\\{release}\\<commit>
 ```
 
 Verify `install/MANIFEST.json` before installing. From the fetched release
