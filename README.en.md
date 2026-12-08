@@ -25,6 +25,9 @@ codex plugin add slide-creator@slide-creator
 # Antigravity plugin
 agy plugin install https://github.com/yama662607/slide-creator
 
+# Grok plugin (--trust confirms that you trust this plugin)
+grok plugin install https://github.com/yama662607/slide-creator --trust
+
 # agent-config-manager (acm)
 acm skill install https://github.com/yama662607/slide-creator/tree/main/skills/slide-creator
 ```
