@@ -15,15 +15,25 @@ uv run "$SKILL_DIR/scripts/verify_deck.py" deck.pptx --receipt qa/verification.j
 
 ## Visual inspection
 
-For PowerPoint on macOS, with no other presentations open, export the static deck.
+Start with a local preview. These commands do not launch PowerPoint or request access through it.
+
+```bash
+uv run "$SKILL_DIR/scripts/render_slides.py" deck.pptx --out qa/preview
+# Or inspect an existing PDF directly
+uv run "$SKILL_DIR/scripts/render_slides.py" deck.pdf --out qa/pdf-preview
+```
+
+The default produces all pages and a contact sheet. Use `--slides 1,2` for selected pages. For PPTX input the helper looks in `qa/powerpoint-pdf` (or `--powerpoint-dir`) for a successful export whose deck and PDF hashes still match. Otherwise it makes a read-only, approximate LibreOffice preview of a static deck in the project. Inspect Japanese glyphs and equations for substitution. Never re-save the PPTX with LibreOffice. For animated decks use a matching PDF or the pre-animation static version. A directly supplied PDF requires an independent revision check.
+
+**Native export on macOS** can prompt for file access. Skip this path when the user wants no prompts. When a native export is necessary and other presentations are closed, use:
 
 ```bash
 uv run "$SKILL_DIR/scripts/powerpoint_pdf_qa.py" deck.pptx --out qa/powerpoint-pdf --pdf-only
 ```
 
-The helper stages a uniquely named copy and PDF in `<out>/staging` and removes them after success unless `--keep-staging` is set. Keep the output and staging folders inside the presentation project to reduce macOS access prompts. If PowerPoint requests access, check the paths and use `--staging-dir` with an existing accessible project folder. A project folder may still prompt. Check for an existing valid PDF before retrying. Leave unrelated open presentations alone. Inspect the exported PDF.
+The helper stages a uniquely named copy and PDF in `<out>/staging` and removes them after success unless `--keep-staging` is set. Keep both folders inside the presentation project. If access is requested, check for a valid output before retrying. Leave unrelated presentations alone. Do not grant permissions automatically. An existing accessible project folder can be specified with `--staging-dir`.
 
-If PowerPoint export is unavailable, `uv run "$SKILL_DIR/scripts/render_slides.py" deck.pptx --slides 1,2 --out qa/approx` provides an approximate LibreOffice preview for the specified static slides. Japanese glyphs may disappear even when present in the file. Compare with `verify_deck.py --text` before changing source content. Avoid re-saving or passing animated decks through LibreOffice. Check animations in PowerPoint and verify video duration and last frames separately. For HTML, open the actual page in a browser.
+Check animations in PowerPoint when possible and verify video duration and last frames separately. For HTML, open the page in a browser.
 
 Look at the sequence, then inspect new and changed pages at presentation size. Check clipping, unexpected overlap, missing glyphs or figures, contrast, wrap points, and whether labels and essential conditions remain readable. Check the evidence against the wording and verify numbers in context. In Japanese, preserve technical terms and natural phrase boundaries. Remove vague claims and repetitive filler.
 

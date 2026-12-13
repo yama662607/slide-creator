@@ -58,10 +58,7 @@ known gaps:
 in the media timing node). `--autoplay` rewrites only the condition inside the
 newly inserted video's `p:cMediaNode`, matched by the video's shape id, to
 `<p:cond evt="onBegin" delay="0"/>` after insertion. It must not rewrite
-other click-triggered animations on the slide. Because media timing is one of
-the least portable PowerPoint XML areas, run the PowerPoint PDF/open smoke
-path after embedding and fall back to click-to-play or manual insertion if
-PowerPoint rejects the deck.
+other click-triggered animations on the slide. Check playback in PowerPoint when possible. A PDF only shows the poster frame. Follow [visual QA](qa-checklist.md) for static previews and export.
 
 ## The corruption guard (python-pptx issue #954)
 

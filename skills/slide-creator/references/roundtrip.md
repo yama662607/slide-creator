@@ -94,7 +94,7 @@ objects after copy/paste or grouping.
    imported, then re-initialize state from the regenerated file. The edited
    PPTX still contains untagged manual objects, while the regenerated PPTX
    should contain generated objects with `scid:<id>`.
-6. Run PowerPoint PDF QA before treating the regenerated deck as authoritative.
+6. Follow [visual QA](qa-checklist.md) and retain the master if PowerPoint fidelity remains unverified.
 
 Always keep the edited PPTX until the regenerated PPTX has been visually
 checked. Source sync is a patch proposal, not a substitute for QA.

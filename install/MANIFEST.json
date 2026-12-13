@@ -32,13 +32,13 @@
     },
     {
       "path": "README.en.md",
-      "sha256": "1f6888ec2b9f64049b11f8cc4f6e5a4a44a1f3c422441b319f77d7f07ab77143",
-      "size": 4334
+      "sha256": "b16930faea0e25e76d4ecb7e60e2f161cbbbde9e9cd56fe67fca03e077e3f484",
+      "size": 4668
     },
     {
       "path": "README.md",
-      "sha256": "a43a2e2a7efd806c41e1480e86e5840a02a6b24008f32a3cce4f7383aba9afbf",
-      "size": 5300
+      "sha256": "5d13c7150a4194cf57550caa42251513debffce1541fefbbbfe36004bc627cfa",
+      "size": 5687
     },
     {
       "path": "catalog/bundles.json",
@@ -147,8 +147,8 @@
     },
     {
       "path": "skills/slide-creator/SKILL.md",
-      "sha256": "07c43975332dd925bba9d04012711f1fccf44ae6b172bf93667b796ffb5be14a",
-      "size": 4263
+      "sha256": "4e6555fe668f357af7b64ed152b3c2a4a8e63cbf35c61d7845f4adbab93f4f9f",
+      "size": 4621
     },
     {
       "path": "skills/slide-creator/assets/html-mock/example.json",
@@ -242,18 +242,18 @@
     },
     {
       "path": "skills/slide-creator/references/poster.md",
-      "sha256": "f5efc29e8d6c82379a455c9da3600fc7474f4c470de82ae4ead30b7bcec8b93c",
-      "size": 13732
+      "sha256": "0b666bdbf9a4874fd4dc8f2d2f51233fe1c6b6cd23d71161a8dbcbf25b1325f9",
+      "size": 13542
     },
     {
       "path": "skills/slide-creator/references/qa-checklist.md",
-      "sha256": "b23cbeecc1062fa566da97609f79d56d4e2957c78539b283b7e17ea7c589e2a9",
-      "size": 3269
+      "sha256": "729de74be2677c3ffa0c6902cb112018998f46c1307d3479e97f519477daf4b1",
+      "size": 3745
     },
     {
       "path": "skills/slide-creator/references/roundtrip.md",
-      "sha256": "791d7a22048275c36365552dcf379a3f17db98398dc2944c7e3455842152cdc3",
-      "size": 10716
+      "sha256": "c68204a3372d54ef6082af504d075fcbac3123dc1764999928ccb0a1ee1d16e2",
+      "size": 10740
     },
     {
       "path": "skills/slide-creator/references/template-following.md",
@@ -262,13 +262,13 @@
     },
     {
       "path": "skills/slide-creator/references/text-readability.md",
-      "sha256": "510aa556825f06bdfab19e07eb8986b75912a9337593ab27f7bed2e869ff0137",
-      "size": 7376
+      "sha256": "68fef5cf9cfc6a2e1a5a7a4319c7afb9732070404934398744963f2db98f5c5d",
+      "size": 7396
     },
     {
       "path": "skills/slide-creator/references/video.md",
-      "sha256": "d571cce2b971bd38a71b6a9c3fb9c9da0bca761d1d2ba0a24ff3c62ed4ecb03f",
-      "size": 6967
+      "sha256": "6b414418cc840f13e74fa7991a67966724e4d4c22a4cdcf0cea51c261f6e6587",
+      "size": 6904
     },
     {
       "path": "skills/slide-creator/references/visual-exhibits.md",
@@ -327,8 +327,8 @@
     },
     {
       "path": "skills/slide-creator/scripts/ingest_deck.py",
-      "sha256": "5ca6ac50ff8432a3117ccfe38866ae3d5cdccd6dd645f602a6a1519425824438",
-      "size": 14319
+      "sha256": "a37e9839b8ce30babf8489a5f133f8de093861714bacda1573220becb3a8f5c2",
+      "size": 14240
     },
     {
       "path": "skills/slide-creator/scripts/normalize_package.py",
@@ -362,8 +362,8 @@
     },
     {
       "path": "skills/slide-creator/scripts/powerpoint_pdf_qa.py",
-      "sha256": "531f00acc0a4bc9cab16cf9801c8627315d76a7b2b4c6fe0a6177ee45bb5754a",
-      "size": 16176
+      "sha256": "ff0efda2232b0198d694870711b8ae306fcb92d6817ec43456574039b33fd0f0",
+      "size": 17170
     },
     {
       "path": "skills/slide-creator/scripts/render_mock.py",
@@ -372,8 +372,8 @@
     },
     {
       "path": "skills/slide-creator/scripts/render_slides.py",
-      "sha256": "495987b8978996bf46872fb4007dace99dd8c53f1793376ff87589302af3d798",
-      "size": 4253
+      "sha256": "7cf6a4a6e7e7b6060cceb63960702d861f73d13288e4dbdab3943266aa2f6053",
+      "size": 6416
     },
     {
       "path": "skills/slide-creator/scripts/reveal_equation.py",

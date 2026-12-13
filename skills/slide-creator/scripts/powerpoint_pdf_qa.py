@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
 import platform
 import re
@@ -26,6 +27,27 @@ from typing import Any
 
 def apple_string(value: str) -> str:
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def sha256(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def matching_pdf(deck: Path, directory: Path) -> Path | None:
+    """Only reuse a local PDF when both files still match the successful export."""
+    pdf = directory / f"{safe_stem(deck)}.pdf"
+    if not pdf.is_file():
+        return None
+    try:
+        record = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        if (isinstance(record, dict) and record.get("ok") is True
+                and record.get("deckSha256") == sha256(deck)
+                and record.get("pdfSha256") == sha256(pdf)):
+            return pdf
+    except (OSError, ValueError):
+        pass
+    return None
 
 
 def safe_stem(path: Path) -> str:
@@ -116,6 +138,7 @@ def export_pdf_with_powerpoint(
     staged_pptx = staging_dir / f"{staged_name}.pptx"
     staged_pdf = staging_dir / f"{staged_name}.pdf"
     shutil.copy2(pptx, staged_pptx)
+    deck_hash = sha256(staged_pptx)
 
     # PowerPoint can return /var/... for a resolved /private/var/... path.
     # Accept the short form only if it points to this exact staged file.
@@ -210,10 +233,13 @@ end try
             "openedFullName": opened_full_name or None,
         }
 
+    pdf_hash = sha256(staged_pdf)
     shutil.copy2(staged_pdf, pdf)
     result: dict[str, Any] = {
         "ok": True,
         "pdf": str(pdf.resolve()),
+        "deckSha256": deck_hash,
+        "pdfSha256": pdf_hash,
         "stagingDir": str(staging_dir),
         "openedName": opened_name or None,
         "openedFullName": opened_full_name or None,
@@ -344,6 +370,8 @@ def process_deck(
         item["error"] = export_result.get("error")
         return item
 
+    item["deckSha256"] = export_result["deckSha256"]
+    item["pdfSha256"] = export_result["pdfSha256"]
     if pdf_only:
         item.update(
             {

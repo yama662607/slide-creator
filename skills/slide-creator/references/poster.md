@@ -33,14 +33,7 @@ Use venue requirements and viewing distance to choose the design. The grid, typo
    ```
    Read every WARN. A 20 pt QR placeholder warns by design; the QR code itself
    must be a real image (§5).
-6. **Visual QA.** Export and read the PDF, not the slide preview:
-   ```bash
-   uv run scripts/powerpoint_pdf_qa.py poster.pptx --out qa --pdf-only
-   ```
-   This needs PowerPoint on macOS with no open presentations. If PowerPoint is
-   not available, run `uv run scripts/render_slides.py poster.pptx --slides 1 --out qa/approx` and say in
-   your report that the render is approximate. Then work through the poster
-   items in [qa-checklist.md](qa-checklist.md#posters).
+6. **Visual QA.** Inspect the print PDF if available. Otherwise preview the poster with `uv run scripts/render_slides.py poster.pptx --out qa/preview`. Label approximate renders. Follow [visual QA](qa-checklist.md) for native PDF export and [print checks](qa-checklist.md#posters).
 7. **Deliver.** Provide the requested format and preserve the editable master. Flag unresolved print requirements.
 8. **After the human edits it.** Switch to §10 for every later change.
 

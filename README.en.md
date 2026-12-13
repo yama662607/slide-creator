@@ -16,9 +16,17 @@ Run `uv run skills/slide-creator/scripts/verify_deck.py deck.pptx --receipt qa.j
 
 **Add `--strict` if your automation should also fail on warnings.** The JSON field `passed` reflects the selected policy. Errors are in `problems` and advisory findings are in `warnings`. See [verification details](skills/slide-creator/references/qa-checklist.md).
 
-## PowerPoint preview
+## Preview without opening PowerPoint
 
-From the presentation project, run `uv run "$SKILL_DIR/scripts/powerpoint_pdf_qa.py" deck.pptx` with `SKILL_DIR` pointing to the installed skill. The staged copy and PDF stay in `qa/powerpoint-pdf/staging` by default to reduce file access prompts. Keep custom output and staging paths inside the project. If prompted, check whether a valid PDF was already created before retrying.
+From the presentation project, set `SKILL_DIR` to the installed skill directory.
+
+```bash
+uv run "$SKILL_DIR/scripts/render_slides.py" deck.pptx --out qa/preview
+```
+
+The helper reuses a PowerPoint PDF when both file hashes match the recorded export. Otherwise it uses LibreOffice for an approximate static preview. A PDF can also be supplied directly. The default renders all pages and a contact sheet. Use `--slides 1,3` for selected pages.
+
+Native Mac export via `powerpoint_pdf_qa.py` stages files under `qa/powerpoint-pdf/staging` by default. Even project folders may trigger access prompts. Use the [local preview](skills/slide-creator/references/qa-checklist.md) to avoid PowerPoint prompts.
 
 ## Install
 

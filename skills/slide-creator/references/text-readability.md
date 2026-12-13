@@ -145,7 +145,7 @@ geometric scaling, and dynamic shrink
 PowerPoint computes after editing still require visual inspection. A saved
 fontScale can be checked; a future computed fontScale cannot be predicted.
 No static pass proves text fits, contrast, visual hierarchy or room-scale
-readability. Inspect the PowerPoint PDF and the intended display environment.
+readability. Inspect the [rendered output](qa-checklist.md) and the intended display environment.
 
 ### Font availability on other machines
 

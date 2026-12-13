@@ -284,8 +284,7 @@ def run_render(deck: str, slide_nums: list[int], out_dir: str) -> None:
         print(f"warning: render_slides.py failed (thumbnails skipped): "
               f"{detail}", file=sys.stderr)
     else:
-        print(f"thumbnails written to {out_dir} — APPROXIMATE "
-              "(LibreOffice render, not PowerPoint fidelity)", file=sys.stderr)
+        print(f"thumbnails written to {out_dir}", file=sys.stderr)
 
 
 def main() -> int:

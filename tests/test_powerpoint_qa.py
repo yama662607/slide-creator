@@ -1,5 +1,6 @@
 """Test project-local PDF staging without launching PowerPoint."""
 import importlib.util
+import json
 import subprocess
 import tempfile
 import unittest
@@ -40,6 +41,34 @@ class StagingTests(unittest.TestCase):
             self.assertEqual(deck.read_bytes(), b"original")
             self.assertEqual(pdf.read_bytes(), b"export")
             self.assertEqual(list(stage.iterdir()), [other])
+
+    def test_reuse_requires_unchanged_deck_and_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder).resolve()
+            deck = project / "test.pptx"
+            deck.write_bytes(b"deck 1")
+            out = project / "qa" / "powerpoint-pdf"
+            stage = qa.staging_folder(out, None)
+
+            def simulate_export(script, timeout):
+                copy, = stage.glob("*.pptx")
+                copy.with_suffix(".pdf").write_bytes(b"pdf 1")
+                return subprocess.CompletedProcess([], 0, f"{copy.name}\n{copy}\n", "")
+
+            with mock.patch.object(qa, "run_osascript", side_effect=simulate_export):
+                result = qa.process_deck(deck, "test", out, stage, 30, 1, 144, False, True, 3000)
+            self.assertTrue(result["ok"])
+            pdf = out / "test.pdf"
+            self.assertEqual(qa.matching_pdf(deck, out), pdf)
+            deck.write_bytes(b"deck 2")
+            self.assertIsNone(qa.matching_pdf(deck, out))
+            deck.write_bytes(b"deck 1")
+            pdf.write_bytes(b"pdf 2")
+            self.assertIsNone(qa.matching_pdf(deck, out))
+            pdf.write_bytes(b"pdf 1")
+            for data in ("{", "{}", json.dumps({**result, "ok": False})):
+                (out / "manifest.json").write_text(data, encoding="utf-8")
+                self.assertIsNone(qa.matching_pdf(deck, out))
 
     def test_explicit_project_folder(self):
         project = Path.cwd()
