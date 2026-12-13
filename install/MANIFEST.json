@@ -7,7 +7,7 @@
     },
     {
       "path": ".antigravity-plugin/plugin.json",
-      "sha256": "6d05703ffc02c002c4e3aa0e98e2ad16656f1e84877c242521e9400b6466f8da",
+      "sha256": "b65847e87d323a1e0587a45d0b6745dc3e5eeb95a1d73d899b8fc706833109f6",
       "size": 747
     },
     {
@@ -17,12 +17,12 @@
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "06eec6ad0d6035414aec61555d1c0706107160dd2a73cbdb1a2f6164cf35557f",
+      "sha256": "6adc639efb69fa53eb9efde608249b25421ba21f04f09b3b9fa86413e3747732",
       "size": 591
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "88a43344a4fa5d28d590cb88967985f0ab227458eeb6c0a030c2967d6ef55cc0",
+      "sha256": "181c250c5f793bb31590e26aac664fe3e802ee1c493bbe249ccc55e8f8cdcde6",
       "size": 972
     },
     {
@@ -32,27 +32,27 @@
     },
     {
       "path": "README.en.md",
-      "sha256": "b16930faea0e25e76d4ecb7e60e2f161cbbbde9e9cd56fe67fca03e077e3f484",
-      "size": 4668
+      "sha256": "ab8463b1f2cd6b3c5654cc0d8c91a9cb312573e63a9e1a600ff10175899a235e",
+      "size": 5015
     },
     {
       "path": "README.md",
-      "sha256": "5d13c7150a4194cf57550caa42251513debffce1541fefbbbfe36004bc627cfa",
-      "size": 5687
+      "sha256": "cef67333a42ab2a6515d7046fc3348afd659d853dc5252be512555c7467f2c3a",
+      "size": 6039
     },
     {
       "path": "catalog/bundles.json",
-      "sha256": "ff21b49b28ad2a2d05a082b14e3382d2b5ed828f865fa3c9ebccf37f1d907b28",
+      "sha256": "b83f355ac6f7916a0bd928d2dedfc54a62f19e741bd5c5562e5b8db9016346c8",
       "size": 129
     },
     {
       "path": "catalog/mcp.json",
-      "sha256": "e9cc897300e4b9b7be5888b69883ea47a1f29ef3284965ea690142ce19a5270e",
+      "sha256": "2f8fa06ad4cd70322515cd0807d4137576ac27e65ca42734771457864f051c36",
       "size": 133
     },
     {
       "path": "catalog/skills.json",
-      "sha256": "1eb22154d94606b5810a7970cb681259f90002bcc1b5d88df5256ab84ac3b8cb",
+      "sha256": "7aaff6de65aa09361cca7f8426ca12f7808b7c77bbfdd36aec7ac3c24b7c0930",
       "size": 4635
     },
     {
@@ -122,22 +122,22 @@
     },
     {
       "path": "install/README.md",
-      "sha256": "db7b93cd94d90a4e734e63b2627a323f12e0698cf6389f4dd7ae137286a5d3ac",
+      "sha256": "f8ca6b3a2de768baafe0a63db8ac24983a3ef17f0fc1790a518d7bcfcd61bf6f",
       "size": 1316
     },
     {
       "path": "install/ROLLBACK.md",
-      "sha256": "fcc77a7f94c52e09883b86692aa794954c91aed6b4a00ddef767db6f0b47a5e7",
+      "sha256": "efbbcfaab5475980ad01eb08a0fc0190e96be1ab440d5103a6e1fd37023e7d36",
       "size": 919
     },
     {
       "path": "install/skills/slide-creator.md",
-      "sha256": "1681f829fad79d3f073186695aea1cc57325cdbd2c1df4c4733289c085ffc50d",
+      "sha256": "28a3b119c582695b65a815227b573c84eaf3a491f4de8005e5cbd358711f017b",
       "size": 4871
     },
     {
       "path": "scripts/check_install_docs.py",
-      "sha256": "a9b2c6232084b54c2ad4753661bddbaf5ff11fffad3a8c8fdc4f08fb49cf7b94",
+      "sha256": "2df218d40e240306e1e770fa00a0ef0aa3054e72429a88bf6ec7a8f4dc93506c",
       "size": 7854
     },
     {
@@ -147,8 +147,8 @@
     },
     {
       "path": "skills/slide-creator/SKILL.md",
-      "sha256": "4e6555fe668f357af7b64ed152b3c2a4a8e63cbf35c61d7845f4adbab93f4f9f",
-      "size": 4621
+      "sha256": "c9d3049bbf949db3dd3fe984e3e6d5ac36160af93796fd9700073681a718dff1",
+      "size": 4540
     },
     {
       "path": "skills/slide-creator/assets/html-mock/example.json",
@@ -247,8 +247,8 @@
     },
     {
       "path": "skills/slide-creator/references/qa-checklist.md",
-      "sha256": "729de74be2677c3ffa0c6902cb112018998f46c1307d3479e97f519477daf4b1",
-      "size": 3745
+      "sha256": "f202fdccb87305b6648cf0971069b2bd232587eff78d6bd33e16b212af1881fe",
+      "size": 4061
     },
     {
       "path": "skills/slide-creator/references/roundtrip.md",
@@ -362,8 +362,8 @@
     },
     {
       "path": "skills/slide-creator/scripts/powerpoint_pdf_qa.py",
-      "sha256": "ff0efda2232b0198d694870711b8ae306fcb92d6817ec43456574039b33fd0f0",
-      "size": 17170
+      "sha256": "08d55f61b0d1a9b367ae15f9f6aa1d5ecd0c5bf5bb505d45ce783788f55dbe98",
+      "size": 17898
     },
     {
       "path": "skills/slide-creator/scripts/render_mock.py",
@@ -416,7 +416,7 @@
       "size": 19769
     }
   ],
-  "release": "v0.5.0",
+  "release": "v0.5.1",
   "repository": "https://github.com/yama662607/slide-creator",
   "schema_version": 1,
   "self_hash_excluded": "install/MANIFEST.json"

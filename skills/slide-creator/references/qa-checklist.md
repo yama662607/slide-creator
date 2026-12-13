@@ -15,23 +15,26 @@ uv run "$SKILL_DIR/scripts/verify_deck.py" deck.pptx --receipt qa/verification.j
 
 ## Visual inspection
 
-Start with a local preview. These commands do not launch PowerPoint or request access through it.
+### Native PowerPoint on macOS
+
+Prefer the matching PowerPoint export for final visual review. If the deck changed, run the following with unrelated presentations closed. Leave other presentations alone. Use the local preview instead if no prompts are acceptable.
+
+```bash
+uv run "$SKILL_DIR/scripts/powerpoint_pdf_qa.py" deck.pptx --out qa/powerpoint-pdf
+```
+
+The helper prints the actual shared staging path. The default is `~/Library/Application Support/slide-creator/PowerPoint`. If prompted, the user can grant access to this dedicated folder. Keep it in place so PowerPoint can reuse the grant across projects. Never grant access automatically or request a broader folder.
+
+Only the uniquely named working copy and intermediate PDF use this folder. The helper removes its own copies after normal completion or a handled failure unless `--keep-staging` is set. Results stay under the project's `--out`. Use `--pdf-only` to skip rasterization. For project isolation, override the working folder with `--staging-dir qa/powerpoint-pdf/staging`. A different folder may need a separate grant.
+
+### Local preview without opening PowerPoint
 
 ```bash
 uv run "$SKILL_DIR/scripts/render_slides.py" deck.pptx --out qa/preview
-# Or inspect an existing PDF directly
 uv run "$SKILL_DIR/scripts/render_slides.py" deck.pdf --out qa/pdf-preview
 ```
 
 The default produces all pages and a contact sheet. Use `--slides 1,2` for selected pages. For PPTX input the helper looks in `qa/powerpoint-pdf` (or `--powerpoint-dir`) for a successful export whose deck and PDF hashes still match. Otherwise it makes a read-only, approximate LibreOffice preview of a static deck in the project. Inspect Japanese glyphs and equations for substitution. Never re-save the PPTX with LibreOffice. For animated decks use a matching PDF or the pre-animation static version. A directly supplied PDF requires an independent revision check.
-
-**Native export on macOS** can prompt for file access. Skip this path when the user wants no prompts. When a native export is necessary and other presentations are closed, use:
-
-```bash
-uv run "$SKILL_DIR/scripts/powerpoint_pdf_qa.py" deck.pptx --out qa/powerpoint-pdf --pdf-only
-```
-
-The helper stages a uniquely named copy and PDF in `<out>/staging` and removes them after success unless `--keep-staging` is set. Keep both folders inside the presentation project. If access is requested, check for a valid output before retrying. Leave unrelated presentations alone. Do not grant permissions automatically. An existing accessible project folder can be specified with `--staging-dir`.
 
 Check animations in PowerPoint when possible and verify video duration and last frames separately. For HTML, open the page in a browser.
 

@@ -1,4 +1,4 @@
-"""Test project-local PDF staging without launching PowerPoint."""
+"""Test shared PowerPoint staging and project-local results without launching PowerPoint."""
 import importlib.util
 import json
 import subprocess
@@ -20,7 +20,7 @@ class StagingTests(unittest.TestCase):
             deck = project / "原稿.pptx"
             deck.write_bytes(b"original")
             out = project / "qa" / "powerpoint-pdf"
-            stage = qa.staging_folder(out, None)
+            stage = qa.staging_folder(out / "staging")
             self.assertEqual(stage, out / "staging")
             stage.mkdir(parents=True)
             other = stage / "other.pdf"
@@ -36,7 +36,7 @@ class StagingTests(unittest.TestCase):
 
             with mock.patch.object(qa, "run_osascript", side_effect=simulate_export):
                 pdf = out / "result.pdf"
-                result = qa.export_pdf_with_powerpoint(deck, pdf, "deck", stage, 30, 1, False)
+                result = qa.export_pdf_with_powerpoint(deck, pdf, stage, 30, 1, False)
             self.assertTrue(result["ok"])
             self.assertEqual(deck.read_bytes(), b"original")
             self.assertEqual(pdf.read_bytes(), b"export")
@@ -48,7 +48,7 @@ class StagingTests(unittest.TestCase):
             deck = project / "test.pptx"
             deck.write_bytes(b"deck 1")
             out = project / "qa" / "powerpoint-pdf"
-            stage = qa.staging_folder(out, None)
+            stage = qa.staging_folder(out / "staging")
 
             def simulate_export(script, timeout):
                 copy, = stage.glob("*.pptx")
@@ -72,5 +72,38 @@ class StagingTests(unittest.TestCase):
 
     def test_explicit_project_folder(self):
         project = Path.cwd()
-        self.assertEqual(qa.staging_folder(project / "qa", project / "work"),
+        self.assertEqual(qa.staging_folder(project / "work"),
                          (project / "work").resolve())
+
+    def test_shared_folder_across_projects_and_failed_export_cleanup(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(Path, "home", return_value=Path(tmp)):
+            root = Path(tmp).resolve()
+            stage = qa.staging_folder()
+            self.assertEqual(stage, root / "Library/Application Support/slide-creator/PowerPoint")
+            stage.mkdir(parents=True)
+            unrelated = stage / "unrelated.pdf"
+            unrelated.write_bytes(b"preserve")
+            staged = []
+
+            def simulate_export(script, timeout):
+                copy, = stage.glob("*.pptx")
+                staged.append(copy)
+                copy.with_suffix(".pdf").write_bytes(copy.read_bytes())
+                if len(staged) == 3:
+                    return subprocess.CompletedProcess([], 1, "", "failed")
+                return subprocess.CompletedProcess([], 0, f"{copy.name}\n{copy}\n", "")
+
+            with mock.patch.object(qa, "run_osascript", side_effect=simulate_export):
+                for name in ("A", "B", "failed"):
+                    project = root / name
+                    project.mkdir()
+                    deck = project / "deck.pptx"
+                    deck.write_bytes(name.encode())
+                    out = project / "qa"
+                    result = qa.process_deck(deck, "deck", out, qa.staging_folder(), 30, 1, 144, False, True, 3000)
+                    self.assertEqual(result["ok"], name != "failed")
+                    self.assertEqual(list(stage.iterdir()), [unrelated])
+            self.assertEqual(len(set(staged)), 3)
+            for name in ("A", "B"):
+                self.assertEqual((root / name / "qa/deck.pdf").read_bytes(), name.encode())
+            self.assertFalse((root / "failed/qa/deck.pdf").exists())

@@ -5,9 +5,9 @@
 # ///
 """Render PPTX decks for visual QA via PowerPoint PDF export + PDFium.
 
-Run from the presentation project. Stage a copy and its PDF under the project
-QA output directory, then optionally rasterize with PDFium. Keep conversion
-inside the project to reduce PowerPoint file access prompts.
+Run from the presentation project. PowerPoint works in one user-specific
+folder across projects so a folder grant can be reused. The final PDF,
+images and reports stay in the requested output directory.
 """
 from __future__ import annotations
 
@@ -81,8 +81,10 @@ def powerpoint_automation_lock():
     """Serialize use of PowerPoint even for projects in different directories."""
     import fcntl
 
-    # A read-only lock on the shared helper needs no external lock directory.
-    with Path(__file__).open("rb") as lock_file:
+    # All installed copies share one PowerPoint instance on this account.
+    root = support_folder()
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with (root / "powerpoint.lock").open("a") as lock_file:
         fcntl.flock(lock_file, fcntl.LOCK_EX)
         try:
             yield
@@ -90,9 +92,15 @@ def powerpoint_automation_lock():
             fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
-def staging_folder(out_root: Path, override: Path | None) -> Path:
-    """Reuse a stable project folder so each run need not request a new directory."""
-    return (override.expanduser() if override else out_root / "staging").resolve()
+def support_folder() -> Path:
+    return Path.home() / "Library" / "Application Support" / "slide-creator"
+
+
+def staging_folder(override: Path | None = None) -> Path:
+    """Reuse the same physical folder even if called from another project."""
+    folder = override.expanduser() if override else support_folder() / "PowerPoint"
+    # Never recreate a missing target behind a user-provided directory link.
+    return folder.resolve(strict=folder.is_symlink())
 
 
 def export_error_message(raw: str) -> str:
@@ -125,7 +133,6 @@ def check_powerpoint_available() -> None:
 def export_pdf_with_powerpoint(
     pptx: Path,
     pdf: Path,
-    key: str,
     staging_root: Path,
     timeout: int,
     delay: float,
@@ -133,11 +140,26 @@ def export_pdf_with_powerpoint(
 ) -> dict[str, Any]:
     pdf.parent.mkdir(parents=True, exist_ok=True)
     staging_dir = staging_root
-    staging_dir.mkdir(parents=True, exist_ok=True)
-    staged_name = f"{key}-{uuid.uuid4().hex[:12]}"
+    staging_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    staged_name = f"slide-creator-{uuid.uuid4().hex}"
     staged_pptx = staging_dir / f"{staged_name}.pptx"
     staged_pdf = staging_dir / f"{staged_name}.pdf"
-    shutil.copy2(pptx, staged_pptx)
+    try:
+        shutil.copyfile(pptx, staged_pptx)
+        result = export_staged_copy(staged_pptx, staged_pdf, pdf, timeout, delay)
+        if keep_staging:
+            result["stagedPptx"] = str(staged_pptx)
+            result["stagedPdf"] = str(staged_pdf)
+        return result
+    finally:
+        if not keep_staging:
+            staged_pptx.unlink(missing_ok=True)
+            staged_pdf.unlink(missing_ok=True)
+
+
+def export_staged_copy(staged_pptx: Path, staged_pdf: Path, pdf: Path,
+                       timeout: int, delay: float) -> dict[str, Any]:
+    staging_dir = staged_pptx.parent
     deck_hash = sha256(staged_pptx)
 
     # PowerPoint can return /var/... for a resolved /private/var/... path.
@@ -201,7 +223,7 @@ end try
         return {
             "ok": False,
             "stage": "export",
-            "error": f"PowerPoint export timed out after {timeout}s. Check access to {staged_pptx}",
+            "error": f"PowerPoint export timed out after {timeout}s. Check access to {staging_dir}",
             "stagingDir": str(staging_dir),
         }
 
@@ -235,7 +257,7 @@ end try
 
     pdf_hash = sha256(staged_pdf)
     shutil.copy2(staged_pdf, pdf)
-    result: dict[str, Any] = {
+    return {
         "ok": True,
         "pdf": str(pdf.resolve()),
         "deckSha256": deck_hash,
@@ -244,13 +266,6 @@ end try
         "openedName": opened_name or None,
         "openedFullName": opened_full_name or None,
     }
-    if keep_staging:
-        result["stagedPptx"] = str(staged_pptx)
-        result["stagedPdf"] = str(staged_pdf)
-    else:
-        staged_pptx.unlink(missing_ok=True)
-        staged_pdf.unlink(missing_ok=True)
-    return result
 
 
 def clear_old_slide_images(slides_dir: Path) -> None:
@@ -363,7 +378,7 @@ def process_deck(
         "dpi": dpi,
     }
     export_result = export_pdf_with_powerpoint(
-        pptx, pdf, key, staging_root, timeout, delay, keep_staging
+        pptx, pdf, staging_root, timeout, delay, keep_staging
     )
     item["export"] = export_result
     if not export_result.get("ok"):
@@ -418,7 +433,7 @@ def main() -> None:
                         help="cap on the raster's long side in px (default 3000; matters for A0 posters, "
                              "the exported PDF is always full size)")
     parser.add_argument("--staging-dir", type=Path,
-                        help="project staging folder (default: <out>/staging)")
+                        help="override the shared ~/Library/Application Support/slide-creator/PowerPoint folder")
     parser.add_argument("--timeout", type=int, default=180, help="PowerPoint export timeout per deck")
     parser.add_argument("--delay", type=float, default=2.0, help="Seconds to wait after PowerPoint opens the deck")
     parser.add_argument("--keep-staging", action="store_true", help="Keep staged PPTX/PDF files for debugging")
@@ -427,12 +442,13 @@ def main() -> None:
 
     check_powerpoint_available()
     out_root = args.out.expanduser().resolve()
-    staging_root = staging_folder(out_root, args.staging_dir)
     try:
-        staging_root.mkdir(parents=True, exist_ok=True)
+        staging_root = staging_folder(args.staging_dir)
+        staging_root.mkdir(parents=True, exist_ok=True, mode=0o700)
     except OSError as error:
-        sys.exit(f"Cannot use project staging folder: {error}. "
-                 "Choose a writable --staging-dir inside the project.")
+        sys.exit(f"Cannot use PowerPoint staging folder: {error}. "
+                 "Check the folder or specify a writable --staging-dir.")
+    print(f"PowerPoint staging folder: {staging_root}", flush=True)
     keys = deck_keys(args.pptx)
     multiple = len(args.pptx) > 1
 

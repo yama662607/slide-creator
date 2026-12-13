@@ -28,7 +28,7 @@ Optional references by need: [scientific evidence](references/content-planning.m
 
 ## PowerPoint-specific safeguards
 
-Run commands from the user's presentation project. Resolve `scripts/...` against this skill's directory. Keep the working copy, PDF conversion and previews **inside the project** (e.g. `--out qa/powerpoint-pdf`). PowerPoint may ask for file access outside it. If prompted, check the output before retrying and reuse an accessible project folder. Do not fall back to system temp or Office container paths.
+Run commands from the presentation project. Resolve `scripts/...` against this skill's directory. Keep final PDFs, previews and reports in the project. For native Mac exports reuse the skill's dedicated per-user PowerPoint folder across projects. If PowerPoint requests access, let the user approve only that folder. Do not create a new staging path for each run.
 
 - For generated packages with stale content types, use `scripts/normalize_package.py` before post-processing. Check structure before layering complex changes.
 - After the base file exists, add [native equations](references/equations.md) and [embedded video](references/video.md) as needed. Check actual video content with `scripts/check_video.py`.
@@ -36,4 +36,9 @@ Run commands from the user's presentation project. Resolve `scripts/...` against
 
 ## Before delivery
 
-Inspect the actual output, fix problems and recheck. For PPTX run `uv run scripts/verify_deck.py deck.pptx`. Resolve errors and judge warnings against the intended use. For routine visual QA use `uv run scripts/render_slides.py deck.pptx --out qa/preview`. It never launches PowerPoint. It reuses a matching PDF or produces an approximate static preview. You can also pass an existing PDF directly. Use native PowerPoint export only when needed for the requested result and compatible with the user's preference about prompts. If prompts must be avoided, stay on the local preview path and report any fidelity gaps. See [QA and receipt semantics](references/qa-checklist.md). Report material assumptions and any unverified parts accurately.
+Inspect the output, fix problems and recheck. For PPTX run `uv run scripts/verify_deck.py deck.pptx`. Resolve errors and judge warnings in context.
+
+- On macOS prefer a matching PowerPoint PDF or run `uv run scripts/powerpoint_pdf_qa.py deck.pptx` for final visual QA when PowerPoint is available and other presentations are closed.
+- For a quick check, when prompts must be avoided, or if native export is unavailable, use `uv run scripts/render_slides.py deck.pptx --out qa/preview`. It reuses a matching PDF or approximates a static deck. An existing PDF can also be supplied directly.
+
+See [QA and receipt semantics](references/qa-checklist.md). Report material assumptions and any fidelity gaps.

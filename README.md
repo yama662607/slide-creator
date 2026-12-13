@@ -16,17 +16,25 @@
 
 **自動処理で警告も失敗にしたい場合は `--strict` を追加してください。** JSON の `passed` は選択した判定基準の結果です。エラーは `problems`、警告は `warnings` に入ります。[検証の詳細](skills/slide-creator/references/qa-checklist.md)
 
-## PowerPointを起動せずに表示を確認する
+## Mac版PowerPointで表示を確認する
 
-資料のプロジェクトを作業ディレクトリにし、`SKILL_DIR` にスキルのインストール先を指定します。
+資料のプロジェクトで実行します。`SKILL_DIR` はスキルのインストール先です。
+
+```bash
+uv run "$SKILL_DIR/scripts/powerpoint_pdf_qa.py" deck.pptx
+```
+
+複数のプロジェクトで、同じユーザー専用の変換フォルダ `~/Library/Application Support/slide-creator/PowerPoint` を使います。初回にアクセスを求められたら、画面に表示された専用フォルダだけを許可してください。フォルダを削除したり変更したりすると、再確認が必要になる場合があります。
+
+変換用のコピーは処理後に削除し、PDF・確認画像・レポートは各プロジェクトの `qa/powerpoint-pdf` に保存します。プロジェクト内で変換する場合は `--staging-dir qa/powerpoint-pdf/staging` を指定してください。
+
+## PowerPointを起動せずに確認する
 
 ```bash
 uv run "$SKILL_DIR/scripts/render_slides.py" deck.pptx --out qa/preview
 ```
 
 PPTXと前回のPowerPoint出力PDFの両方が記録したハッシュと一致すれば、そのPDFを再利用します。一致しないときはLibreOfficeで静止画を近似表示します。PDFを直接指定することもできます。全ページの画像と一覧を生成し、`--slides 1,3` で対象を絞れます。
-
-Mac版PowerPointが必要な場合は `powerpoint_pdf_qa.py` を使います。作業コピーと変換中のPDFは既定で `qa/powerpoint-pdf/staging` に置きます。プロジェクト内でもアクセス確認が出ることがあるため、確認を避けたい場合は[ローカルプレビュー](skills/slide-creator/references/qa-checklist.md)を使ってください。
 
 ## インストール
 

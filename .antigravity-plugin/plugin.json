@@ -1,7 +1,7 @@
 {
   "name": "slide-creator",
   "displayName": "Slide Creator",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Create, inspect, and edit PowerPoint (.pptx) decks with optional storyboard previews, native equations, embedded videos, animations, and academic posters.",
   "suggestedPrompts": [
     "Make a 10-minute research talk deck from this paper",
