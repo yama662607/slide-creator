@@ -28,8 +28,8 @@ class StagingTests(unittest.TestCase):
             def simulate_export(script, timeout):
                 copy, = stage.glob("*.pptx")
                 self.assertEqual(copy.read_bytes(), b"original")
-                self.assertIn(str(copy), script)
-                self.assertIn(str(copy.with_suffix(".pdf")), script)
+                self.assertIn(qa.apple_string(str(copy)), script)
+                self.assertIn(qa.apple_string(str(copy.with_suffix(".pdf"))), script)
                 copy.with_suffix(".pdf").write_bytes(b"export")
                 return subprocess.CompletedProcess([], 0, f"{copy.name}\n{copy}\n", "")
 
