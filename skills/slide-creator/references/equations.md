@@ -5,6 +5,8 @@ Office Math Markup Language, namespace prefix `m:`. Neither python-pptx nor
 pptxgenjs supports them; `scripts/add_equation.py` implements the only known
 working approach: raw XML injection.
 
+For LaTeX conversion, run `bun install` once in `scripts/omml` if dependencies are missing. Reusing an existing OMML fragment skips conversion.
+
 ## How it works (the pipeline)
 
 ```

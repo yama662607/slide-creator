@@ -7,35 +7,19 @@ the poster carries the claim and the evidence, and the author carries the
 explanation. Never reuse talk slides as poster blocks; rebuild the argument for
 one page.
 
-Read [design-principles.md](design-principles.md) once, then the `poster`
-profile in [design-profiles.md](design-profiles.md), then this file. Where the
-profile and a slide rule disagree (font floors, density, bullets), the poster
-wins.
+Use venue requirements and viewing distance to choose the design. The grid, typography targets, content outline and scaffold below are examples for a typical A0 poster. Use §10 when a human has edited the master.
 
-## 0. New poster: step by step
+## 0. New poster
 
-Use this for a poster that does not exist yet. If a `.pptx` already exists and
-a human may have edited it, use §10 instead: the saved file is the master.
-Work through the steps in order. Each gate must pass before the next step.
-
-1. **Intake.** Get these from the user, and ask for anything missing. Do not
-   invent them:
-   - venue size (A0 or a stated cm size) and orientation;
-   - the claim (title) and the one-sentence takeaway;
-   - 3–5 evidence blocks, each with its figure and the numbers behind it;
-   - authors (presenter marked), affiliation, poster ID;
-   - references to cite, and the QR target (paper, code, or movie).
-2. **Plan the content.** Write each block as: assertion + one figure + at most
-   2–3 interpreting lines. Read only the heads (title, takeaway, block
-   assertions, conclusion) and check that they tell the whole story (§6).
-   Cut anything that belongs in the paper (§7).
-3. **Build directory.** Keep the build outside the skill:
+1. Check available venue dimensions, orientation, author details, evidence and references. Ask about unresolved requirements that affect printing or attribution. Include a QR code only when useful and the target is known.
+2. Plan a reading path around the key finding. Make complex figures large enough to inspect from the intended distance.
+3. Build directly or use the optional scaffold in a separate build directory:
    ```bash
    mkdir poster-build && cd poster-build && bun add pptxgenjs
    cp <skill>/scripts/poster_scaffold.mjs .
    bun poster_scaffold.mjs [--landscape] [--cols 3] --out poster.pptx
    ```
-   Copy the scaffold into `build.mjs` and replace its placeholder text and
+   If using it, copy the scaffold into `build.mjs` and replace its placeholder text and
    `BLOCKS` table with the content plan. Keep the `scid:` names. Set explicit
    font sizes on every run (§3). Rebuild from this script; never edit the
    `.pptx` by hand in this path.
@@ -54,12 +38,10 @@ Work through the steps in order. Each gate must pass before the next step.
    uv run scripts/powerpoint_pdf_qa.py poster.pptx --out qa --pdf-only
    ```
    This needs PowerPoint on macOS with no open presentations. If PowerPoint is
-   not available, run `scripts/render_slides.py ... --out qa/approx` and say in
+   not available, run `uv run scripts/render_slides.py poster.pptx --slides 1 --out qa/approx` and say in
    your report that the render is approximate. Then work through the poster
-   items in [qa-checklist.md](qa-checklist.md#poster-checks-a0--poster-profile).
-7. **Deliver.** Give the user the print PDF (§8) and keep the `.pptx` as the
-   master. In your report, list what is still open: venue size confirmation,
-   QR image, font substitution on other machines, and any WARN you accepted.
+   items in [qa-checklist.md](qa-checklist.md#posters).
+7. **Deliver.** Provide the requested format and preserve the editable master. Flag unresolved print requirements.
 8. **After the human edits it.** Switch to §10 for every later change.
 
 ## 1. Page setup
@@ -101,7 +83,7 @@ keep.
 
 - 3 columns for A0 portrait (4 only if figures are small multiples); 2 columns
   for A1/A2. Landscape A0: 4 columns, or a 3-column body under a full-width
-  header. Gutter 0.5–0.7 in (13–18 mm); **all blocks snap to the column grid**,
+  header. Gutter 0.5–0.7 in (13–18 mm); align related blocks,
   one left edge per column.
 - Margins ≥ 1.0 in (25 mm). Printers trim and mount unevenly; keep every
   object ≥ 15 mm inside the page (`poster_check.py --margin-mm`). The pptx has
@@ -131,15 +113,12 @@ Viewing distance 1–2 m. These are floors that `poster_check.py` enforces
 | References, acknowledgements, funding | 20–24 | 18 (hard) |
 
 A1 = x0.71, A2 = x0.5 of these. Body copy of ≥ 28 pt at A0 is what limits
-word count: that is intended. One Japanese font family for text (Hiragino Kaku
-Gothic ProN on this Mac; weight W3 body, W6/W7 heads, since regular-weight
-Japanese looks faint at distance); keep equations in Cambria Math. Line
+word count: that is intended. One Japanese font family for text (for example Hiragino Sans on macOS); keep equations in Cambria Math. Line
 spacing ≥ 1.15. Left-aligned, ragged-right, ≤ ~35 full-width Japanese
 characters per line for body (about 18–22 words in English): wider columns
 tire the reader.
 
-Native bullets only, as everywhere. Prefer 3–5 short items per block; a block
-of prose paragraphs means the block is not finished.
+Use native lists for editable bullet points.
 
 ## 4. Figures and resolution
 
@@ -158,64 +137,19 @@ diagrams ≥ 300. A 10 in wide figure needs ≥ 3000 px for 300 dpi.
 - Simulation snapshots: render at the target pixel size directly; add a scale
   bar and the time stamp in the image at ≥ 24 pt equivalent. Videos cannot play
   on paper: use a frame sequence (time-lapse strip) and a QR link to the movie.
-- Same palette and colormap rules as the figure section of
-  design-profiles.md; colour must also survive a greyscale print.
+- Keep scales consistent for comparisons and check the greyscale print.
 
-## 5. Japanese conference poster structure
+## 5. Example conference poster
 
-Top band (full width), then 3 columns of evidence, then a footer:
+A header with the poster ID, title, authors and affiliation can sit above columns of evidence. Use the venue's prescribed positions. Place references, acknowledgements and contact details where readers can find them. For a QR code, leave a quiet zone and test it on a printed proof.
 
-1. **Header**: poster ID (発表番号, where the venue places it, usually top-left,
-   large), **claim-style title** (the result, not the topic), authors
-   (presenter marked), affiliation, venue/date small. Logos small and few.
-2. **One-sentence takeaway** directly below the header, ≥ 56 pt, the single
-   sentence a passer-by should leave with. Test: can it be read aloud in one
-   breath and be true on its own?
-3. **3–5 evidence blocks**, each headed by an *assertion* (a full-sentence
-   claim, "AはBによってCになる", not "結果" / "Results") and dominated by one
-   figure. Typical flow: why it matters / approach (one schematic) / result 1 /
-   result 2 (/ result 3). Methods stay minimal: what a reader needs to trust
-   the figure.
-4. **Conclusion** block (3 bullets max) at the end of the last column, echoing
-   the takeaway in different words, plus the open question or next step if
-   honest.
-5. **Footer**: references (only those cited on the poster, 18–24 pt),
-   acknowledgements/funding, contact, **QR code** to the paper/preprint/code/
-   movie.
+## 6. Evidence
 
-QR code: black on white with a quiet zone of ≥ 4 modules, error correction M,
-short URL, side ≥ 1/10 of the scanning distance (≥ 6 in for 1.5 m). Generate
-it as a high-resolution image or vector; verify by scanning a printed A4 mock.
+Use headings and nearby annotations to guide the reader to the important finding. Include conditions, sample sizes and error definitions where relevant. Check [scientific provenance](content-planning.md).
 
-## 6. Claim-first, assertion-evidence on a poster
+## 7. Space and print
 
-Same principle as slides (design-principles.md), applied per block:
-
-- The title and every block head are claims; reading only the heads (title,
-  takeaway, block assertions, conclusion) must tell the whole story. Check this
-  by listing them in order, as in the slide title-read-through.
-- Each block = assertion + one proof object (figure/diagram/table) + at most
-  2–3 lines interpreting it. A figure without an explicit "what to see"
-  annotation (arrow, highlighted curve, label on the figure) is not finished.
-- Put conditions (n, error-bar type, parameters) in the caption at ≥ 24 pt,
-  because a reader cannot ask the slide.
-- Do not invent claims or numbers for the poster: every number traces to the
-  author's results (content-planning.md provenance rules apply).
-
-## 7. What not to put on a poster
-
-- The abstract pasted in, or paper paragraphs: a poster is not a printed paper.
-  Target ≤ ~500–800 words in total body text.
-- Long related-work or background sections, full derivations, parameter tables,
-  more than ~5 references' worth of citations.
-- Tables larger than ~5 x 5; chart-heavy appendices; every robustness check.
-- Text over photos or gradients; 3D charts; dark full-bleed backgrounds (heavy
-  ink, fingerprints, glare on laminate); thin low-contrast hairlines.
-- Fake bullets/numbering, accent bars/stripes under heads, identical card
-  grids (see qa-checklist "AI slop" tells), emoji icons.
-- Animations, video, hover or click content. Anything dynamic becomes a QR link.
-- Logos at title size, decorative clip art, unexplained jargon and
-  abbreviations (define on first use).
+Prioritize the results a passer-by needs. Long derivations and supplementary tables can go in linked material. Replace interactive content with printable frames and a link as appropriate.
 
 ## 8. Print export and colour
 
@@ -251,9 +185,7 @@ Same principle as slides (design-principles.md), applied per block:
 
 `poster_check.py` heuristics: the text-overflow estimate treats a CJK character
 as 1 em and a Latin character as 0.5 em and ignores run-specific line wrap, so
-it warns at ≥ 90% fill and fails at > 105%; confirm in the PowerPoint PDF.
-Inherited font sizes are assumed 18 pt and labelled "assumed": set explicit
-sizes in generated posters. Overlap reports only partial overlaps between
+inspect overflow warnings in the PowerPoint PDF. Font checks include inherited sizes and tables. Use the same `--scale N` on both poster and structural checks. Overlap reports only partial overlaps between
 top-level blocks (text on a card is contained, so not reported). Pictures
 inside groups are measured with the group's transform.
 

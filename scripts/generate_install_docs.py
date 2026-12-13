@@ -25,6 +25,11 @@ GENERATED = [
 
 MANIFEST_PATTERNS = [
     "README.md",
+    "README.en.md",
+    ".claude-plugin/*.json",
+    ".codex-plugin/*.json",
+    ".antigravity-plugin/*.json",
+    ".agents/plugins/*.json",
     "docs/plans/*.md",
     "catalog/*.json",
     "docs/install/*.md",

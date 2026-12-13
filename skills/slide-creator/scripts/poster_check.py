@@ -9,7 +9,7 @@ Reports (all at PRINT size; use --scale N when the page was built at 1/N):
   page      page size in mm and ISO A-size detection
   fonts     per-run font sizes against poster floors (FAIL < 18 pt,
             WARN < 24 pt; references/credits shapes may sit at 18-23 pt);
-            autofit fontScale is applied, inherited sizes are flagged
+            autofit fontScale is applied, inherited sizes and tables are checked
   pictures  effective dpi at the placed size, after cropping
             (FAIL < 150, WARN < 300)
   bounds    shapes outside the page (FAIL) or inside the margin (WARN)
@@ -31,6 +31,8 @@ import unicodedata
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.oxml.ns import qn
+
+from text_readability import text_paragraphs
 
 EMU_PER_MM = 36000
 EMU_PER_IN = 914400
@@ -85,52 +87,6 @@ def walk(shapes, tf=None, top_level=True):
         yield Box(sh, x, y, w, h, top_level)
 
 
-def run_size_pt(run_el, lst_sizes, para_lvl):
-    """(size_pt, inherited) for an a:r / a:fld element."""
-    rpr = run_el.find(qn("a:rPr"))
-    if rpr is not None and rpr.get("sz"):
-        return int(rpr.get("sz")) / 100, False
-    if para_lvl in lst_sizes:
-        return lst_sizes[para_lvl], True
-    return 18.0, True  # PowerPoint default when nothing is stated
-
-
-def text_info(box):
-    """Per-paragraph runs for the box: list of dicts, plus fontScale."""
-    sh = box.shape
-    if not sh.has_text_frame:
-        return [], 1.0
-    body = sh._element.find(".//" + qn("p:txBody"))
-    if body is None:
-        return [], 1.0
-    bpr = body.find(qn("a:bodyPr"))
-    scale = 1.0
-    if bpr is not None:
-        na = bpr.find(qn("a:normAutofit"))
-        if na is not None and na.get("fontScale"):
-            scale = int(na.get("fontScale")) / 100000
-    lst_sizes = {}
-    lst = body.find(qn("a:lstStyle"))
-    if lst is not None:
-        for lvl in range(1, 10):
-            d = lst.find(f"{qn('a:lvl%dpPr' % lvl)}/{qn('a:defRPr')}")
-            if d is not None and d.get("sz"):
-                lst_sizes[lvl - 1] = int(d.get("sz")) / 100
-    paras = []
-    for p in body.findall(qn("a:p")):
-        ppr = p.find(qn("a:pPr"))
-        lvl = int(ppr.get("lvl", 0)) if ppr is not None else 0
-        runs = []
-        for r in p.findall(qn("a:r")) + p.findall(qn("a:fld")):
-            text = "".join(t.text or "" for t in r.findall(qn("a:t")))
-            if not text.strip():
-                continue
-            size, inh = run_size_pt(r, lst_sizes, lvl)
-            runs.append({"text": text, "size": size * scale, "inherited": inh})
-        paras.append({"runs": runs, "ppr": ppr})
-    return paras, scale
-
-
 def char_em(ch):
     return 1.0 if unicodedata.east_asian_width(ch) in "WF" else 0.5
 
@@ -167,7 +123,7 @@ def estimate_text_height_pt(box, paras, scale_n):
             for tag in ("a:spcBef", "a:spcAft"):
                 pts = ppr.find(f"{qn(tag)}/{qn('a:spcPts')}")
                 if pts is not None:
-                    total += int(pts.get("val")) / 100
+                    total += int(pts.get("val")) / 100 * scale_n
     return total
 
 
@@ -199,7 +155,7 @@ def main():
                     help="1-based slide holding the poster (default 1)")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args()
-    if args.scale <= 0:
+    if not math.isfinite(args.scale) or args.scale <= 0:
         sys.exit("error: --scale must be greater than zero")
 
     prs = Presentation(args.pptx)
@@ -239,22 +195,30 @@ def main():
                   or b.y + b.h > page_h - margin):
                 add("WARN", "bounds", b.name, f"inside the {args.margin_mm:g} mm margin")
         # fonts + overflow
-        paras, _ = text_info(b)
+        paras = []
+        for label, _, para, segments in text_paragraphs(prs, slide, b.shape):
+            runs = []
+            for text, size in segments:
+                if size is None:
+                    add("WARN", "fonts", b.name + label, f"unresolved font size: {text[:40]!r}")
+                    continue
+                runs.append({"text": text, "size": size * n})
+            paras.append({"runs": runs, "ppr": para.find(qn("a:pPr")), "label": label})
         small_ok = bool(SMALL_TEXT_NAME_RE.search(b.name))
         flagged_fail = flagged_warn = False
         for para in paras:
             for r in para["runs"]:
-                pt = r["size"] * n
+                pt = r["size"]
                 max_font = max(max_font, pt)
                 char_by_size[round(pt)] = char_by_size.get(round(pt), 0) + len(r["text"].strip())
-                tag = " (inherited, assumed)" if r["inherited"] else ""
+                tag = para["label"]
                 if pt + 1e-6 < FAIL_PT and not flagged_fail:
                     add("FAIL", "fonts", b.name, f"{pt:g} pt < {FAIL_PT:g} pt floor{tag}: {r['text'].strip()[:40]!r}")
                     flagged_fail = True
                 elif pt + 1e-6 < WARN_PT and not small_ok and not flagged_warn and pt >= FAIL_PT:
                     add("WARN", "fonts", b.name, f"{pt:g} pt < {WARN_PT:g} pt (ok only for references/credits){tag}: {r['text'].strip()[:40]!r}")
                     flagged_warn = True
-        if paras and any(p["runs"] for p in paras):
+        if b.shape.has_text_frame and any(p["runs"] for p in paras):
             est = estimate_text_height_pt(b, paras, n)
             if est is not None:
                 body = b.shape._element.find(".//" + qn("p:txBody")).find(qn("a:bodyPr"))
@@ -264,7 +228,7 @@ def main():
                 if avail > 0 and est > avail * 1.05 and grows:
                     add("WARN", "overflow", b.name, f"resize-shape-to-fit box will grow: text ~{est:.0f} pt vs stored {avail:.0f} pt (may collide with neighbours)")
                 elif avail > 0 and est > avail * 1.05:
-                    add("FAIL", "overflow", b.name, f"estimated text {est:.0f} pt tall vs box {avail:.0f} pt ({est / avail:.0%})")
+                    add("WARN", "overflow", b.name, f"estimated text {est:.0f} pt tall vs box {avail:.0f} pt ({est / avail:.0%})")
                 elif avail > 0 and est > avail * 0.9 and not grows:
                     add("WARN", "overflow", b.name, f"estimated text fills {est / avail:.0%} of the box")
         # pictures

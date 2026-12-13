@@ -3,47 +3,44 @@
 # requires-python = ">=3.11"
 # dependencies = ["python-pptx>=0.6.23", "lxml>=5.0"]
 # ///
-"""Structural verification of a pptx. The only check that is safe at every
-pipeline stage (it never renders, so it cannot trip LibreOffice's
-video/animation bugs).
+"""Check a PPTX without rendering or modifying it.
 
-Checks: ZIP integrity, package/content-type consistency, python-pptx re-open,
-relationship targets and references, media health via ffprobe, duplicate shape
-ids, animation target ids, placeholder debris in text, fake list markers,
-native slide text/table font sizes (16pt floor, including inherited sizes),
-and title/element count consistency. Can emit a deterministic JSON receipt.
---text dumps per-slide text instead. --profile poster additionally reports
-the page size in mm (A0/A1/A2... detection) and requires a single slide; the
-print-size font, dpi, margin and overlap audit lives in poster_check.py.
+Package, reference, timing and media errors fail verification. Review warnings
+for copy, typography and layout separately, or use --strict to fail on both.
+--text extracts slide text only. For posters also run poster_check.py.
 """
 import argparse
 from collections import Counter
 import json
+import math
+import posixpath
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
 PAPER_MM = {"A0": (841, 1189), "A1": (594, 841), "A2": (420, 594),
             "A3": (297, 420), "A4": (210, 297)}
 PLACEHOLDER_RE = re.compile(
-    r"\b(lorem|ipsum|TODO|FIXME|XXX{1,}|\[insert|placeholder|ここに(入力|テキスト))",
+    r"\b(?:lorem|ipsum|TODO|FIXME|X{3,}|placeholder)\b|\[insert\b|ここに(?:入力|テキスト)",
     re.IGNORECASE,
 )
 FAKE_LIST_MARKER_RE = re.compile(
     r"^\s*(?:"
     r"[•‣⁃◦▪▫●・]\s*"
-    r"|[-–—*]\s+"
-    r"|(?:[0-9０-９]{1,2}|[A-Za-zＡ-Ｚａ-ｚ])[\.\)．）]\s+"
-    r"|[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*"
+    r"|[-–—*]\s+(?![0-9０-９])"
+    r"|(?:[0-9０-９]{1,2}[.)．）]|[A-Za-zＡ-Ｚａ-ｚ][)）])\s+"
+    r"|[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳](?![とやのを])\s*"
     r")"
 )
 BULLET_TAGS = ("buChar", "buAutoNum", "buBlip")
 R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 COUNT_IN_TITLE_RE = re.compile(
-    r"(?:^|[\s:：])([0-9０-９]+)\s*(?:つ|個|段階|ステップ|フェーズ|つの|点|項目|柱|stages?|steps?|phases?|pillars?|points?)",
+    r"(?<![0-9０-９.])([0-9０-９]+)\s*(?:つ|個|段階|ステップ|フェーズ|点|項目|柱|"
+    r"stages?\b|steps?\b|phases?\b|pillars?\b|points?\b)",
     re.IGNORECASE
 )
 
@@ -58,13 +55,21 @@ def detect_paper(w_mm: float, h_mm: float, tol: float = 3.0) -> str | None:
     return None
 
 
-def fail(msg: str, problems: list[str]) -> None:
-    problems.append(msg)
-    print(f"  FAIL {msg}")
+class Report:
+    def __init__(self):
+        self.problems = []
+        self.warnings = []
+        self.checks = {}
+        self.slide_count = None
 
-
-def ok(msg: str) -> None:
-    print(f"  ok   {msg}")
+    def check(self, key, messages, *, advisory=False):
+        self.checks[key] = not messages
+        target = self.warnings if advisory else self.problems
+        target.extend(messages)
+        if not messages:
+            print(f"  ok   {key}")
+        for message in messages:
+            print("  WARN" if advisory else "  FAIL", message)
 
 
 def _has_native_list_marker(el, ns: dict[str, str]) -> bool:
@@ -110,6 +115,7 @@ def _content_type_extension(part_name: str) -> str:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("pptx")
+    p.add_argument("--strict", action="store_true", help="fail on advisory findings too")
     p.add_argument("--text", action="store_true",
                    help="dump per-slide text and exit")
     p.add_argument("--font-size-exceptions", type=Path,
@@ -117,28 +123,60 @@ def main() -> None:
     p.add_argument("--receipt", type=Path,
                    help="path to write deterministic JSON receipt")
     p.add_argument("--profile", choices=["slide", "poster"], default="slide",
-                   help="poster: report page size in mm and require one slide "
-                        "(default slide: unchanged behaviour)")
+                   help="poster: report page size in mm and require one slide")
     p.add_argument("--scale", type=float, default=1.0, metavar="N",
                    help="poster only: page is built at 1/N of the print size "
                         "(print size = page x N)")
     args = p.parse_args()
-    if args.scale <= 0:
-        p.error("--scale must be greater than zero")
+    if not math.isfinite(args.scale) or args.scale <= 0:
+        p.error("--scale must be finite and greater than zero")
+    if args.text and args.receipt:
+        p.error("--text extracts text only and cannot produce a verification receipt")
     path = Path(args.pptx)
-    problems: list[str] = []
+    if args.receipt:
+        for source in (path, args.font_size_exceptions):
+            if source and (args.receipt.resolve() == source.resolve() or
+                           (args.receipt.exists() and source.exists() and args.receipt.samefile(source))):
+                p.error("receipt must be separate from the input files")
+    report = Report()
+    try:
+        with zipfile.ZipFile(path) as zf:
+            verify(zf, args, report)
+    except Exception as error:
+        # The reader can raise different exceptions for malformed parts.
+        # A failed inspection must also replace any previous success receipt.
+        report.check("verification_complete", [f"{path}: {type(error).__name__}: {error}"])
+    if args.text:
+        if report.problems:
+            sys.exit(1)
+        return
 
-    # --- ZIP layer -------------------------------------------------------
-    if not zipfile.is_zipfile(path):
-        sys.exit(f"FAIL: {path} is not a ZIP archive")
-    zf = zipfile.ZipFile(path)
+    passed = not report.problems and not (args.strict and report.warnings)
+    if args.receipt:
+        data = {
+            "passed": passed, "deck": str(path), "slide_count": report.slide_count,
+            "strict": args.strict, "problems": report.problems,
+            "warnings": report.warnings, "checks": report.checks,
+        }
+        args.receipt.parent.mkdir(parents=True, exist_ok=True)
+        args.receipt.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                                encoding="utf-8")
+        print(f"Receipt written to {args.receipt}")
+    print(f"RESULT: {'PASS' if passed else 'FAIL'} "
+          f"(errors: {len(report.problems)}, warnings: {len(report.warnings)})")
+    if not passed:
+        sys.exit(1)
+
+
+def verify(zf, args, report):
+    path = Path(args.pptx)
     if bad := zf.testzip():
-        sys.exit(f"FAIL: corrupt ZIP member: {bad}")
+        raise ValueError(f"corrupt ZIP member: {bad}")
     entries = zf.namelist()
     names = set(entries)
     file_names = {n for n in names if not n.endswith("/")}
     if "[Content_Types].xml" not in names:
-        sys.exit("FAIL: [Content_Types].xml missing at archive root "
+        raise ValueError("[Content_Types].xml missing at archive root "
                  "(usually a re-zip that included the parent directory)")
 
     from lxml import etree
@@ -150,7 +188,7 @@ def main() -> None:
     try:
         ct_root = etree.fromstring(zf.read("[Content_Types].xml"))
     except etree.XMLSyntaxError as e:
-        sys.exit(f"FAIL: [Content_Types].xml is not well-formed XML: {e}")
+        raise ValueError(f"[Content_Types].xml is not well-formed XML: {e}")
     CT_NS = {"ct": "http://schemas.openxmlformats.org/package/2006/content-types"}
     overrides_by_part: dict[str, list[str | None]] = {}
     for override in ct_root.findall("ct:Override", namespaces=CT_NS):
@@ -190,56 +228,40 @@ def main() -> None:
         prs = Presentation(str(path))
         n_slides = len(prs.slides)
     except Exception as e:
-        sys.exit(f"FAIL: python-pptx cannot open the file: {e}")
+        raise ValueError(f"python-pptx cannot open the file: {e}") from e
 
+    report.slide_count = n_slides
     if args.text:
         for i, slide in enumerate(prs.slides, 1):
             print(f"## Slide {i}")
-            for shape in slide.shapes:
-                if shape.has_text_frame:
-                    for para in shape.text_frame.paragraphs:
-                        t = "".join(r.text for r in para.runs).strip()
-                        if t:
-                            print(t)
+            for para in slide._element.xpath(".//a:p"):
+                text = "".join(node.text or "" for node in para.xpath(".//a:t")).strip()
+                if text:
+                    print(text)
             print()
         return
 
     print(f"verifying {path} ({n_slides} slides)")
-    ok("ZIP integrity, [Content_Types].xml at root, python-pptx opens")
+    report.check("zip_integrity", [f"duplicate ZIP entries: {duplicate_entries}"] if duplicate_entries else [])
+    page_errors = []
     if args.profile == "poster":
         w_mm = prs.slide_width / 36000 * args.scale
         h_mm = prs.slide_height / 36000 * args.scale
         paper = detect_paper(w_mm, h_mm)
-        note = f" (page built at 1/{args.scale:g})" if args.scale != 1 else ""
-        print(f"  info print size {w_mm:.0f} x {h_mm:.0f} mm"
-              f" = {paper or 'non-ISO size'}{note}; slides: {n_slides}")
+        print(f"  info print size {w_mm:.0f} x {h_mm:.0f} mm = {paper or 'non-ISO size'}")
         if n_slides != 1:
-            fail(f"a poster should be a single slide, found {n_slides}",
-                 problems)
-    if duplicate_entries:
-        fail(f"duplicate ZIP entries: {duplicate_entries}", problems)
-    else:
-        ok("ZIP entries are unique")
-    if missing_overrides:
-        fail("[Content_Types].xml overrides point to missing package parts: "
-             f"{missing_overrides}", problems)
-    else:
-        ok("[Content_Types].xml overrides point to real package parts")
-    if duplicate_overrides:
-        fail(f"duplicate [Content_Types].xml overrides: {duplicate_overrides}",
-             problems)
-    else:
-        ok("[Content_Types].xml overrides are unique")
-    if duplicate_defaults:
-        fail(f"duplicate [Content_Types].xml defaults: {duplicate_defaults}",
-             problems)
-    else:
-        ok("[Content_Types].xml defaults are unique")
-    if parts_without_content_type:
-        fail("package parts without content type default/override: "
-             f"{parts_without_content_type}", problems)
-    else:
-        ok("all package parts have a content type")
+            page_errors.append(f"a poster should be a single slide, found {n_slides}")
+    elif not n_slides:
+        page_errors.append("presentation contains no slides")
+    report.check("slide_count", page_errors)
+    report.check("package_consistency", [
+        f"{label}: {items}" for label, items in (
+            ("missing parts in content type overrides", missing_overrides),
+            ("duplicate content type overrides", duplicate_overrides),
+            ("duplicate content type defaults", duplicate_defaults),
+            ("package parts without content type", parts_without_content_type),
+        ) if items
+    ])
 
     # --- relationship targets exist --------------------------------------
     NS = {
@@ -251,12 +273,12 @@ def main() -> None:
     duplicate_rel_ids = []
     bad_external_targets = []
     rel_ids_by_rels: dict[str, set[str]] = {}
-    for rels_name in [n for n in names if n.endswith(".rels")]:
+    for rels_name in sorted(n for n in names if n.endswith(".rels")):
         base = Path(rels_name).parent.parent  # e.g. ppt/slides
         root = etree.fromstring(zf.read(rels_name))
         ids = [rel.get("Id") for rel in root if rel.get("Id")]
         rel_ids_by_rels[rels_name] = set(ids)
-        dups = sorted({rid for rid in ids if ids.count(rid) > 1})
+        dups = sorted(rid for rid, count in Counter(ids).items() if count > 1)
         if dups:
             duplicate_rel_ids.append(f"{rels_name}: {dups}")
         for rel in root:
@@ -273,29 +295,9 @@ def main() -> None:
                 continue
             if mode == "External":
                 continue
-            resolved = (base / target).as_posix()
-            parts = []
-            for seg in resolved.split("/"):
-                if seg == "..":
-                    if parts:
-                        parts.pop()
-                elif seg not in (".", ""):
-                    parts.append(seg)
-            if "/".join(parts) not in names:
+            resolved = posixpath.normpath(posixpath.join(base.as_posix(), target)).lstrip("/")
+            if resolved not in file_names:
                 missing.append(f"{rels_name}: {target}")
-    if missing:
-        fail(f"unresolved relationship targets: {missing}", problems)
-    else:
-        ok("all internal relationship targets resolve")
-    if duplicate_rel_ids:
-        fail(f"duplicate relationship ids: {duplicate_rel_ids}", problems)
-    else:
-        ok("relationship ids unique within each .rels part")
-    if bad_external_targets:
-        fail(f"empty external relationship targets: {bad_external_targets}",
-             problems)
-    else:
-        ok("external relationship targets are non-empty")
 
     bad_rel_refs = []
     xml_parts = [
@@ -304,12 +306,14 @@ def main() -> None:
         and not n.endswith(".rels")
         and n != "[Content_Types].xml"
     ]
-    for part_name in xml_parts:
+    malformed = []
+    for part_name in sorted(xml_parts):
         rels_name = _rels_name_for_part(part_name)
         rel_ids = rel_ids_by_rels.get(rels_name)
         try:
             root = etree.fromstring(zf.read(part_name))
-        except etree.XMLSyntaxError:
+        except etree.XMLSyntaxError as error:
+            malformed.append(f"{part_name}: {error}")
             continue
         for el in root.iter():
             for attr_name, value in el.attrib.items():
@@ -326,238 +330,126 @@ def main() -> None:
                     bad_rel_refs.append(f"{where}={value!r} but {rels_name} is missing")
                 elif value not in rel_ids:
                     bad_rel_refs.append(f"{where}={value!r} is not defined in {rels_name}")
-    if bad_rel_refs:
-        fail(f"unresolved relationship references in XML: {bad_rel_refs}", problems)
-    else:
-        ok("all relationship references in XML resolve")
+    report.check("xml", malformed)
+    report.check("relationships", [
+        f"{label}: {items}" for label, items in (
+            ("unresolved relationship targets", missing),
+            ("duplicate relationship ids", duplicate_rel_ids),
+            ("empty external relationship targets", bad_external_targets),
+            ("unresolved relationship references in XML", bad_rel_refs),
+        ) if items
+    ])
 
-    # --- shape ids and animation targets ----------------------------------
-    dup_report = []
-    bad_animation_targets = []
-    pres_root = etree.fromstring(zf.read("ppt/presentation.xml"))
-    prels_root = etree.fromstring(zf.read("ppt/_rels/presentation.xml.rels"))
-    rid_to_target = {rel.get("Id"): rel.get("Target") for rel in prels_root}
-    slide_names = []
-    sldlst = pres_root.find("p:sldIdLst", namespaces=NS)
-    if sldlst is not None:
-        for sld in sldlst:
-            rid = sld.get(f"{{{NS['r']}}}id")
-            target = rid_to_target.get(rid)
-            if target:
-                slide_names.append((Path("ppt") / target).as_posix())
+    dup_report, bad_animation_targets = [], []
+    debris, fake_list_markers = [], []
     for i, slide in enumerate(prs.slides, 1):
-        ids = [s.shape_id for s in slide.shapes]
-        dups = {x for x in ids if ids.count(x) > 1}
+        root = slide._element
+        # Count group children too. A compatibility fallback can mirror the
+        # primary shape with the same ID, so use the primary branch only.
+        ids = Counter(root.xpath(
+            ".//p:cNvPr[not(ancestor::*[local-name()='Fallback'])]/@id"
+        ))
+        dups = sorted(key for key, count in ids.items() if count > 1)
         if dups:
-            dup_report.append(f"slide {i}: {sorted(dups)}")
-        if i <= len(slide_names):
-            root = etree.fromstring(zf.read(slide_names[i - 1]))
-            xml_ids = {
-                sp.get("id")
-                for sp in root.findall(".//p:cNvPr", namespaces=NS)
-                if sp.get("id")
-            }
-            for tgt in root.findall(".//p:timing//p:spTgt", namespaces=NS):
-                spid = tgt.get("spid")
-                if spid and spid not in xml_ids:
-                    bad_animation_targets.append(
-                        f"slide {i}: spid {spid} not in shape ids")
-    if dup_report:
-        fail(f"duplicate shape ids (animations may target wrong shapes): "
-             f"{dup_report}", problems)
-    else:
-        ok("shape ids unique per slide")
-    if bad_animation_targets:
-        fail(f"animation targets missing shapes: {bad_animation_targets}",
-             problems)
-    else:
-        ok("animation targets resolve to slide shapes")
-
-    # --- placeholder debris ------------------------------------------------
-    debris = []
-    for i, slide in enumerate(prs.slides, 1):
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                for para in shape.text_frame.paragraphs:
-                    t = "".join(r.text for r in para.runs)
-                    if PLACEHOLDER_RE.search(t):
-                        debris.append(f"slide {i}: {t.strip()[:60]!r}")
-    if debris:
-        fail(f"placeholder-looking text: {debris}", problems)
-    else:
-        ok("no placeholder debris in text")
-
-    # --- native-list enforcement -------------------------------------------
-    fake_list_markers = []
-    for i, slide_name in enumerate(slide_names, 1):
-        root = etree.fromstring(zf.read(slide_name))
-        for tx_body in root.xpath(".//*[local-name()='txBody']"):
-            for para in tx_body.findall("a:p", namespaces=NS):
-                text = "".join(
-                    node.text or ""
-                    for node in para.findall(".//a:t", namespaces=NS)
-                )
-                if not text.strip() or not FAKE_LIST_MARKER_RE.match(text):
-                    continue
-                if _paragraph_has_native_list_marker(para, tx_body, NS):
-                    continue
-                fake_list_markers.append(f"slide {i}: {text.strip()[:60]!r}")
-    if fake_list_markers:
-        fail("manual list-marker-looking text; use native PowerPoint bullets/"
-             f"numbering instead: {fake_list_markers}", problems)
-    else:
-        ok("no manual list markers masquerading as bullets/numbering")
+            dup_report.append(f"slide {i}: duplicate shape ids {dups}")
+        for tgt in root.findall(".//p:timing//p:spTgt", namespaces=NS):
+            spid = tgt.get("spid")
+            if spid not in ids:
+                bad_animation_targets.append(f"slide {i}: spid {spid} not in shape ids")
+        for body in root.xpath(".//*[local-name()='txBody']"):
+            for para in body.findall("a:p", namespaces=NS):
+                text = "".join(node.text or "" for node in para.findall(".//a:t", NS)).strip()
+                if PLACEHOLDER_RE.search(text):
+                    debris.append(f"slide {i}: possible placeholder {text[:60]!r}")
+                if FAKE_LIST_MARKER_RE.match(text) and not _paragraph_has_native_list_marker(para, body, NS):
+                    fake_list_markers.append(f"slide {i}: possible typed list marker {text[:60]!r}")
+    report.check("unique_shapes", dup_report)
+    report.check("animation_targets", bad_animation_targets)
+    report.check("no_placeholder_debris", debris, advisory=True)
+    report.check("native_lists", fake_list_markers, advisory=True)
 
     # --- text readability (static; no package changes or rendering) ---------
     from text_readability import check_text_sizes, load_exceptions
-    exceptions = []
+    exceptions, config_errors = [], []
     if args.font_size_exceptions:
         try:
             exceptions = load_exceptions(args.font_size_exceptions)
         except (OSError, ValueError, TypeError) as error:
-            fail(f"font-size exceptions: {error}", problems)
-    font_issues, exempted = check_text_sizes(prs, exceptions)
-    for issue in font_issues:
-        fail(issue, problems)
+            config_errors.append(f"font-size exceptions: {error}")
+    scale = args.scale if args.profile == "poster" else 1
+    font_issues, exempted, errors = check_text_sizes(prs, exceptions, scale)
+    report.check("font_configuration", config_errors + errors)
+    report.check("text_readability_16pt", font_issues, advisory=True)
     for message in exempted:
         print(f"  EXEMPT {message}")
-    if not font_issues:
-        ok("native slide text/tables meet 16pt floor or have explicit exceptions")
 
-    # --- title & element count consistency ---------------------------------
-    count_mismatches = []
-    for i, slide in enumerate(prs.slides, 1):
-        title_text = ""
-        if slide.shapes.title and slide.shapes.title.has_text_frame:
-            title_text = slide.shapes.title.text_frame.text.strip()
-        if not title_text:
-            # fallback: find first prominent text shape
-            for s in slide.shapes:
-                if s.has_text_frame and s.text_frame.text.strip():
-                    title_text = s.text_frame.text.strip()
-                    break
-        m = COUNT_IN_TITLE_RE.search(title_text)
-        if m:
-            expected_count = int(m.group(1).translate(str.maketrans("０１２３４５６７８９", "0123456789")))
-            # Count bullet points or card items in the slide
-            item_count = 0
-            for s in slide.shapes:
-                if s == slide.shapes.title:
-                    continue
-                if s.has_text_frame:
-                    paras = [p for p in s.text_frame.paragraphs if p.text.strip()]
-                    if len(paras) > 1:
-                        item_count += len(paras)
-                    elif len(paras) == 1 and s.width > s.height:
-                        item_count += 1
-            if item_count > 0 and item_count != expected_count:
-                count_mismatches.append(
-                    f"slide {i}: title mentions {expected_count} items ({title_text!r}), "
-                    f"but body appears to have {item_count} items"
-                )
-    if count_mismatches:
-        fail(f"title count does not match body elements: {count_mismatches}", problems)
-    else:
-        ok("title count matches body elements (or no count declared)")
-
-    # --- layout variety & monotony check (Anti-Cardocalypse) --------------
-    # Detect 3+ consecutive slides with identical body shape silhouettes
-    monotony_issues = []
-    signatures = []
-    for i, slide in enumerate(prs.slides, 1):
-        body_shapes = []
-        for s in slide.shapes:
-            if s == slide.shapes.title:
-                continue
-            # Skip small footer/page-number text near bottom
-            if s.has_text_frame and s.top > prs.slide_height * 0.9 and s.height < prs.slide_height * 0.1:
-                continue
-            # Characterize shape
-            stype = "table" if s.has_table else ("pic" if s.shape_type == 13 else "shape")
-            # Normalized relative position and size (bucketed to 0.1 increments)
-            rx = round(s.left / prs.slide_width, 1)
-            ry = round(s.top / prs.slide_height, 1)
-            rw = round(s.width / prs.slide_width, 1)
-            rh = round(s.height / prs.slide_height, 1)
-            body_shapes.append((stype, rx, ry, rw, rh))
-        body_shapes.sort()
-        signatures.append(tuple(body_shapes))
-
-    # Check for 3+ identical consecutive signatures
-    streak_start = 0
-    for idx in range(1, len(signatures)):
-        if signatures[idx] and signatures[idx] == signatures[idx - 1]:
-            if idx - streak_start + 1 >= 3:
-                monotony_issues.append(f"slides {streak_start + 1}..{idx + 1}")
-        else:
-            streak_start = idx
-
-    if monotony_issues:
-        fail(f"layout monotony detected (3+ consecutive slides with identical composition): {monotony_issues}", problems)
-    else:
-        ok("layout variety confirmed (no 3+ consecutive slides with identical silhouette)")
+    review_layout(prs, report)
 
     # --- media health -------------------------------------------------------
-    media = [n for n in names if n.startswith("ppt/media/")
+    errors = []
+    media = [n for n in sorted(names) if n.startswith("ppt/media/")
              and n.lower().endswith((".mp4", ".m4v", ".mov", ".avi", ".wmv"))]
     if media:
         if shutil.which("ffprobe") is None:
-            fail("videos present but ffprobe unavailable — cannot verify", problems)
+            errors.append("videos present but ffprobe unavailable — cannot verify")
         else:
-            import tempfile
-            for m in media:
-                with tempfile.NamedTemporaryFile(suffix=Path(m).suffix) as tmp:
-                    tmp.write(zf.read(m))
-                    tmp.flush()
+            with tempfile.TemporaryDirectory() as folder:
+                for m in media:
+                    tmp = Path(folder) / Path(m).name
+                    tmp.write_bytes(zf.read(m))
                     proc = subprocess.run(
-                        ["ffprobe", "-v", "error", "-show_streams", "-of", "json",
-                         tmp.name], capture_output=True, text=True)
-                    if proc.returncode != 0:
-                        fail(f"{m}: ffprobe error: {proc.stderr.strip()[:120]}",
-                             problems)
+                        ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(tmp)],
+                        capture_output=True, text=True)
+                    if proc.returncode:
+                        errors.append(f"{m}: ffprobe error: {proc.stderr.strip()[:120]}")
                         continue
-                    v = next((s for s in json.loads(proc.stdout)["streams"]
-                              if s["codec_type"] == "video"), None)
-                    codec = v.get("codec_name") if v else "none"
-                    pix = v.get("pix_fmt") if v else "-"
+                    streams = json.loads(proc.stdout).get("streams", [])
+                    video = next((s for s in streams if s.get("codec_type") == "video"), {})
+                    codec, pix = video.get("codec_name"), video.get("pix_fmt")
                     if codec != "h264" or pix != "yuv420p":
-                        fail(f"{m}: codec={codec}/{pix} (PowerPoint wants "
-                             f"h264/yuv420p — re-embed with --normalize)", problems)
-                    else:
-                        ok(f"{m}: h264/yuv420p")
-    else:
-        ok("no embedded videos (nothing to probe)")
+                        errors.append(f"{m}: codec={codec}/{pix} (expected h264/yuv420p)")
+    report.check("media", errors)
 
-    # --- summary --------------------------------------------------------------
-    print()
-    passed = (len(problems) == 0)
-    if args.receipt:
-        receipt_data = {
-            "passed": passed,
-            "deck": str(path),
-            "slide_count": len(prs.slides),
-            "problems": problems,
-            "checks": {
-                "zip_integrity": True,
-                "package_consistency": True,
-                "relationships": bad_rel_refs == [],
-                "unique_shapes": dup_report == [],
-                "animation_targets": bad_animation_targets == [],
-                "no_placeholder_debris": debris == [],
-                "native_lists": fake_list_markers == [],
-                "text_readability_16pt": len(font_issues) == 0,
-                "count_consistency": count_mismatches == [],
-                "layout_variety": len(monotony_issues) == 0,
-            }
-        }
-        args.receipt.parent.mkdir(parents=True, exist_ok=True)
-        args.receipt.write_text(json.dumps(receipt_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Receipt written to {args.receipt}")
 
-    if problems:
-        print(f"RESULT: {len(problems)} problem(s) — fix before delivering")
-        sys.exit(1)
-    print("RESULT: all checks passed")
+def review_layout(prs, report):
+    counts, repeated, overlaps = [], [], []
+    previous = None
+    start = 1
+    for i, slide in enumerate(prs.slides, 1):
+        native_title = slide.shapes.title
+        title = native_title
+        if title is None or not title.has_text_frame or not title.text.strip():
+            title = next((s for s in slide.shapes if s.has_text_frame and s.text.strip()), None)
+        match = COUNT_IN_TITLE_RE.search(title.text) if title is not None else None
+        item_count = 0
+        frames = {}
+        signature = []
+        for shape in slide.shapes:
+            rect = (shape.left, shape.top, shape.width, shape.height)
+            if None in rect or not shape.width or not shape.height:
+                continue
+            has_text = shape.has_text_frame and shape.text.strip()
+            if has_text:
+                if rect in frames:
+                    overlaps.append(f"slide {i}: identical text bounds for {frames[rect]!r} and {shape.name!r}")
+                frames[rect] = shape.name
+            if shape == native_title or (prs.slide_height and shape.top > prs.slide_height * 0.9
+                                         and shape.height < prs.slide_height * 0.1):
+                continue
+            if match and has_text and shape != title:
+                item_count += sum(bool(p.text.strip()) for p in shape.text_frame.paragraphs)
+            signature.append((shape._element.tag, *rect))
+        if match and item_count and item_count != int(match[1]):
+            counts.append(f"slide {i}: {title.text!r} suggests {match[1]} items, found {item_count} text paragraphs")
+        signature.sort()
+        if previous != signature:
+            start = i
+        elif signature and i - start == 2:
+            repeated.append(f"slides {start}–{i}: repeated layout, check comparison or progression")
+        previous = signature
+    report.check("count_consistency", counts, advisory=True)
+    report.check("layout_variety", repeated, advisory=True)
+    report.check("text_frame_bounds", overlaps, advisory=True)
 
 
 if __name__ == "__main__":

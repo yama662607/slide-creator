@@ -1,65 +1,17 @@
-# HTML Storyboards Before PPTX
+# Optional HTML storyboard
 
-Use this for new decks and broad restructuring. A mock-only request ends at
-the reviewed HTML; do not build a PPTX unless it is requested. Targeted edits
-to an existing deck do not need a full new storyboard.
-
-The mock exists to assess the title sequence, evidence, information density,
-and what to remove or move to the appendix. Use actual intended text and
-figures. Mark missing evidence visibly. Do not invent results to fill a
-template, shrink body text to make it fit, or hide essential conditions in
-review notes.
+Use this helper for a self-contained browser preview and a Markdown outline from one JSON file. For custom HTML slides, write the page directly and inspect it in the browser. The scripts below depend on the bundled viewer markup.
 
 ## Workflow
 
-1. Draft a short Markdown title/claim spine. Record the audience question,
-   evidence, necessary conditions, transitions, and omission decisions;
-   follow [content-planning.md](content-planning.md) for technical content.
-2. Put the intended slide content in `deck-plan.json`. From this point,
-   the generated Markdown view and HTML share this source. The initial
-   Markdown draft is a working note, not a second independently maintained
-   manuscript.
-3. Generate the mock:
-   ```bash
-   uv run "$SKILL_DIR/scripts/build_mock.py" deck-plan.json --out mock
-   # After changing the plan:
-   uv run "$SKILL_DIR/scripts/build_mock.py" deck-plan.json --out mock --overwrite
-   ```
-   `SKILL_DIR` is this skill's actual directory. Output: `mock/index.html`
-   and `mock/plan.md`. The HTML shows only the slides: a thumbnail grid
-   (no captions under the slides) and an enlarged view on a dark backdrop.
-   Arrow buttons or arrow keys move between slides; the × button, Esc, or
-   a click outside the slide returns to the grid. It embeds CSS,
-   JavaScript, and local images and
-   opens without a server. The **Checks** button (or the `C` key) lists all
-   titles in order with each slide's intensity badge (Horizontal Flow) and
-   flags two `strong` slides in a row; click a title to jump to that slide. Story notes (claim, question, bridge, status,
-   omit) go only to `plan.md`, so they never mix with slide content. Review
-   the two side by side.
-4. Open the HTML and export browser evidence:
-   ```bash
-   uv run "$SKILL_DIR/scripts/render_mock.py" mock/index.html --out mock/qa
-   ```
-   The default uses installed Google Chrome. Use `--channel msedge` for
-   installed Edge, or `--channel chromium` when Playwright Chromium is
-   already available. Do not install a browser merely to open the HTML.
-   Output: `slide-NN.png` (unscaled), paginated 9-up `overview-NN.png`,
-   and `layout-report.json`. Inspect the overview and all relevant page
-   images.
-5. Review titles and transitions first, then the actual evidence and text.
-   Check unexplained jumps, repetition, title/evidence disagreement, missing
-   conditions, and whether to remove, split, or move content. Unresolved
-   presenter-understanding items may be shown in a draft mock; do not mark
-   them confirmed on the user's behalf. Existing delivery gates still apply.
-6. Return adopted changes to the source and regenerate. Continue within the
-   user's existing authorization; this stage does not impose routine approval
-   on every deck. Ask about missing facts or decisions that materially change
-   meaning when they cannot be resolved from the supplied evidence.
-7. Build the PPTX from the same content data, preserving its titles, evidence,
-   and necessary conditions. Read [creating.md](creating.md) or
-   [template-following.md](template-following.md), then follow the existing
-   BUILD → PACKAGE → EQUATIONS → VIDEO → VISUAL QA → ANIMATE → VERIFY order.
-   HTML is a pre-build artifact; it does not replace PowerPoint rendering.
+```bash
+uv run scripts/build_mock.py deck-plan.json --out mock
+uv run scripts/render_mock.py mock/index.html --out mock/qa
+```
+
+Add `--overwrite` to the first command when regenerating. Open `mock/index.html` locally. Click a thumbnail to enlarge, use arrow keys to navigate and Esc to return. Checks (C) shows titles or IDs and any optional intensity badges. Use `mock/plan.md` for the story notes.
+
+The renderer uses Chrome by default. Other options are `--channel msedge` and `--channel chromium` (installed Playwright Chromium). Inspect `overview-NN.png`, relevant `slide-NN.png` pages and `layout-report.json`. Review the sequence, evidence, legibility and anything marked as provisional. Stop here for a mock-only request.
 
 ## Source format
 
@@ -92,20 +44,10 @@ structure. Its content is explicitly a display sample, not research evidence.
 This is a format illustration. Replace the hypothetical title and explanatory
 text with verified content before using it in a real deck.
 
-- Required: deck `title`; non-empty `slides`; unique stable slide `id`,
-  slide `title`, and non-empty `blocks`.
-- Optional story metadata: `claim`, `question`, `bridge`, `status`
-  (unresolved items), and `omit` (text entries with reasons/destinations).
-  They appear in `plan.md` only, never in the HTML.
-- Optional per-slide `intensity`: `strong` / `medium` / `quiet` (default
-  `medium`; see [pre-build-dialogue.md](pre-build-dialogue.md) §4). It only
-  drives the Checks view below and is not shown on the slide.
-- Optional style: physical `size.width/height` in inches; `theme.body_pt`,
-  `title_pt`, `font_face`, and `accent` (hex color). Defaults: 10 ×
-  5.625 inches, 18pt body, 28pt titles, Hiragino Kaku Gothic ProN.
-- Body/title sizes below 16pt are rejected. Captions use the body size.
-  `source` lines and page numbers use 12pt for secondary citations only;
-  put interpretation-bearing conditions in normal text/captions.
+- Supply a deck `title`, nonempty `slides` and a unique stable `id` per slide. Each slide needs a title or content. Omit `blocks` for a centered title alone. Omit `title` for a page without a heading. Set `page_number: false` to hide numbering.
+- Use `"layout": "full"` with a single figure for a full-page visual. The image fits without cropping. The optional title stays in Checks and Markdown. Page numbers default to off. Labels, captions and source lines occupy space if provided.
+- Optional `claim`, `question`, `bridge`, `status` and `omit` (array of strings) appear only in Markdown. Optional `intensity` values (`strong`, `medium`, `quiet`) appear only in Checks.
+- Physical `size.width/height` in inches and `theme.body_pt`, `title_pt`, `font_face`, `accent` (hex color) customize the preview. Defaults are 10 × 5.625 in, 18pt body, 28pt titles and Hiragino Sans. Small type prompts review. Source lines and page numbers use 12pt.
 - Blocks: `text`/`placeholder` with `text`; `list` with `items`;
   `figure` with local `src`; `table` with `headers` and matching
   `rows`; `equation` with `latex`. All can have `label`, `caption`,
@@ -117,14 +59,14 @@ text with verified content before using it in a real deck.
 ## Layouts and fidelity
 
 Available layouts: `cover`, `statement`, `figure`, `comparison`,
-`process`, `table`, `equation`, `summary`, and `free`.
+`process`, `table`, `equation`, `summary`, `free`, and `full`.
 These are options, not a required sequence. Item counts are variable. The
 figure/equation layouts put that evidence in the primary region and other
 blocks beside it. Comparison/process columns follow the block count; if
 they become too narrow, split the slide or choose another arrangement.
 
 `free` blocks additionally have `x, y, w, h` in inches relative to the
-content region's top-left (0.5in from the left, 1.45in from the top).
+content region's top-left (0.5in from the left, 1.45in from the top with a heading, 0.48in without).
 The body ends 0.5in from the right and 0.48in from the bottom. This mode
 supports individual arrangements without changing the shared viewer.
 
@@ -138,7 +80,7 @@ visual inspection; browser geometry checks are not full visual certification.
 The renderer checks title/content invasion, elements/text outside their
 content region, image loading, and browser errors. It exits nonzero on those
 findings, but still writes images and the report for diagnosis. Heuristic
-findings (currently two-column vertical imbalance) go to `layout_warnings`:
+findings (small type, text overlap in free layouts, column imbalance) go to `layout_warnings`:
 they do not change the exit code, so read them in the report and judge them. The report's
 source hash identifies the input version represented by this HTML.
 

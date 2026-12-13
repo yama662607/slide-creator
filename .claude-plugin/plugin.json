@@ -1,7 +1,7 @@
 {
   "name": "slide-creator",
-  "version": "0.4.2",
-  "description": "PowerPoint（.pptx）の作成・編集・検査。ストーリーボードでの事前確認、数式、動画、アニメーション、学術ポスターに対応",
+  "version": "0.5.0",
+  "description": "PowerPoint（.pptx）の作成・編集・検査。任意のプレビュー、数式、動画、アニメーション、学術ポスターに対応",
   "skills": "./skills/",
   "author": {
     "name": "yama662607",

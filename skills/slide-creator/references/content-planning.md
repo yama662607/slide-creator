@@ -1,141 +1,22 @@
-# Content Planning and Presenter-Understanding Gates
+# Scientific content and presenter notes
 
-Use this before slide code for new decks and broad redesigns. The purpose is
-not to produce a long specification. It is to catch a beautiful but
-unexplainable deck before layout work makes weak content expensive to change.
+Follow the question the audience needs answered. For a long talk, sketch the sequence of questions, evidence and implications to expose missing links. A short talk can be planned directly in the slides.
 
-## The compact deck plan
+## Evidence
 
-Write one row per slide. Keep each cell to one sentence where possible.
+- Check the cited artifact for each consequential value, unit, condition and observation. Distinguish measured, published, derived, fitted, calibrated, assumed and illustrative quantities where interpretation depends on the distinction.
+- State the comparison, sample size and meaning of error bars when relevant. Identify what the audience should see and how far that observation supports the claim. A trend by itself cannot establish causality.
+- If evidence is unavailable, qualify the claim, leave it out or flag the missing source. Ask if the gap prevents a defensible answer. Never fill it with plausible numbers.
+- For a paper review, credit the source and figure number, distinguish adaptations and separate the authors' claims from the presenter's evaluation.
 
-| Field | Required content |
-|---|---|
-| Claim | The assertion the audience should leave with |
-| Audience question | The question this slide answers now |
-| Proof object | Figure, chart, equation, table, image, video, or direct evidence |
-| Evidence source | File, code, paper, dataset, observation, or user statement |
-| Incoming bridge | Why this claim follows from the previous slide |
-| Outgoing bridge | What question or consequence makes the next slide necessary |
-| Presenter status | `confirmed`, `needs explanation`, or `not applicable` with a reason |
+## Models and simulations
 
-Read only the claim and bridge columns in order before coding. They must form
-one causal argument. If a new concept appears without a bridge, repair the
-story now rather than hiding the jump in speaker narration.
+Show the mechanism needed to interpret the result. For a model review, check the governing equation or update rule, state transitions (including reverse and stochastic branches), initial and boundary conditions, observables, parameter provenance and approximations. Include only applicable details. Put supporting derivations, parameter tables and implementation details in notes or backup slides if useful.
 
-## Presenter-understanding gate
+For a parameter sweep, hold axes, scales and annotations steady and mark the changing condition. Explain differences in normalization, time window or color scale that affect the comparison.
 
-AI-generated technical content is not ready merely because it is correct or
-visually polished. For every scientific result, model, unfamiliar chart, or
-non-obvious number, record:
+## Speaking and reading
 
-- plain-language meaning
-- what is directly observed versus inferred
-- what the evidence supports and does not support
-- likely audience question and a defensible answer
-- the user's confirmation that they can explain it, when the user is the
-  presenter
+For a live talk, useful notes explain the key observation in plain language, where to point, what remains uncertain and a likely question or transition. For a standalone deck, include the context needed to interpret the evidence on the page.
 
-`confirmed` means the presenter has explicitly confirmed that they can explain
-the claim and evidence; content being supplied or owned by the user is not a
-substitute for that confirmation. `not applicable` is only for standalone
-documents or genuinely non-technical slides and must include the reason.
-
-If the presenter cannot yet explain an item, pause and offer three paths:
-
-1. explain it from the source evidence;
-2. simplify or reframe the slide;
-3. remove or move it to the appendix.
-
-Do not mark the slide complete and do not invent confidence on the user's
-behalf. An agent may draft the explanation, but the presenter owns the final
-understanding decision.
-
-## Figure contract
-
-Every figure or chart used as evidence needs four short answers:
-
-1. What are the axes, units, conditions, and comparison groups?
-2. What visual feature should the audience inspect?
-3. What claim does that feature support?
-4. What conclusion would be an overclaim?
-
-Internal diagnostics are not automatically presentation figures. Translate
-an optimization metric, debugging panel, or model-selection plot into an
-audience question first. If the user cannot explain why the audience needs
-the figure, omit it.
-
-## Number provenance
-
-Classify every claim-carrying number as one of:
-
-- `measured`: obtained directly from an experiment or observation
-- `literature`: taken from a cited external source
-- `derived`: follows from an equation or stated calculation
-- `fitted`: estimated by fitting data
-- `calibrated`: chosen to reproduce a target behavior
-- `assumed`: a modeling or planning assumption
-- `illustrative`: a non-evidentiary example
-
-Keep units and source beside the number in the plan. On the slide or in
-speaker notes, disclose fitted, calibrated, assumed, and illustrative values
-when their status affects interpretation. Never present a calibrated value as
-a first-principles result.
-
-Do not treat a source path or citation as verified evidence merely because it
-has been written into the plan. Inspect the cited artifact and confirm that it
-contains the claimed value, condition, or observation before marking
-provenance complete. If the source cannot be inspected, label the item
-\`unverified\` and ask the user to confirm or replace it.
-
-## Scientific-model contract
-
-For any live academic deck where a simulation or mathematical model carries a
-claim, the slide set must let the audience reconstruct the model at the level
-needed for that genre. This is strictest for progress meetings, where the full
-contract below is mandatory. For conference talks, lectures, and journal
-clubs, include the claim-bearing subset and route remaining detail to the
-appendix or cited source rather than silently omitting it. The full contract is:
-
-- equation of motion or update rule
-- interaction, force, adhesion, alignment, and reaction rules that matter
-- state variables and state transitions
-- reverse transitions, decay, persistence, and stochastic switching when they
-  affect the claim
-- conditional update branches and the condition that selects each branch
-- initial and boundary conditions
-- observables and how they are computed
-- parameter units and provenance
-- known omissions and approximations
-
-Do not dump every derivation onto the main slide. Show the equation or rule
-that carries the claim, define symbols at first appearance, and place the
-full derivation or parameter table in backup slides when needed.
-
-## Speaker notes
-
-For live academic decks, prepare notes early enough to expose understanding
-gaps. Use short scan-friendly lines grouped as:
-
-- message
-- evidence to point at
-- transition
-- likely question
-
-Do not write a paragraph that must be read verbatim. Do not put production
-instructions or reveal cues on the visible slide. Carry each approved outgoing
-bridge into the speaker notes. For a standalone deck, put the bridge into a
-visible support line or make the title/body sequence self-explanatory.
-
-## Completion gate
-
-Before calling content ready:
-
-- every content slide has one claim and one dominant proof object
-- title plus bridges read as a coherent causal story
-- every chart satisfies the figure contract
-- every claim-carrying number has provenance and units
-- technical-model requirements are either shown or deliberately routed
-- all live technical presenter-status items are `confirmed`; every
-  `not applicable` item has a valid standalone or non-technical reason
-
-Unresolved items are discussion prompts, not details to conceal with design.
+Do not infer that the presenter understands an unfamiliar result. Offer an explanation or rehearsal when helpful. Presenter sign-off is only part of the workflow if requested.

@@ -5,14 +5,9 @@
 # ///
 """Render PPTX decks for visual QA via PowerPoint PDF export + PDFium.
 
-This is the high-fidelity Mac path:
-1. copy the PPTX into PowerPoint's sandbox container,
-2. ask Microsoft PowerPoint for Mac to export that staged deck to PDF,
-3. copy the PDF back to the requested output directory,
-4. optionally rasterize the PDF pages with PDFium for local visual checks.
-
-Staging avoids asking PowerPoint to read/write arbitrary project paths and
-reduces macOS Office "Grant Access" prompts.
+Run from the presentation project. Stage a copy and its PDF under the project
+QA output directory, then optionally rasterize with PDFium. Keep conversion
+inside the project to reduce PowerPoint file access prompts.
 """
 from __future__ import annotations
 
@@ -27,11 +22,6 @@ import sys
 import uuid
 from pathlib import Path
 from typing import Any
-
-DEFAULT_STAGING = (
-    Path.home()
-    / "Library/Containers/com.microsoft.Powerpoint/Data/Documents/slide-creator-export"
-)
 
 
 def apple_string(value: str) -> str:
@@ -65,18 +55,22 @@ def run_osascript(script: str, timeout: int) -> subprocess.CompletedProcess[str]
 
 
 @contextmanager
-def powerpoint_automation_lock(staging_root: Path):
-    """Serialize PowerPoint automation across concurrent QA invocations."""
+def powerpoint_automation_lock():
+    """Serialize use of PowerPoint even for projects in different directories."""
     import fcntl
 
-    staging_root.mkdir(parents=True, exist_ok=True)
-    lock_file = (staging_root / ".powerpoint-pdf-qa.lock").open("w")
-    try:
+    # A read-only lock on the shared helper needs no external lock directory.
+    with Path(__file__).open("rb") as lock_file:
         fcntl.flock(lock_file, fcntl.LOCK_EX)
-        yield
-    finally:
-        fcntl.flock(lock_file, fcntl.LOCK_UN)
-        lock_file.close()
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+
+def staging_folder(out_root: Path, override: Path | None) -> Path:
+    """Reuse a stable project folder so each run need not request a new directory."""
+    return (override.expanduser() if override else out_root / "staging").resolve()
 
 
 def export_error_message(raw: str) -> str:
@@ -116,18 +110,27 @@ def export_pdf_with_powerpoint(
     keep_staging: bool,
 ) -> dict[str, Any]:
     pdf.parent.mkdir(parents=True, exist_ok=True)
-    staging_dir = staging_root / f"{key}-{uuid.uuid4().hex[:8]}"
+    staging_dir = staging_root
     staging_dir.mkdir(parents=True, exist_ok=True)
-    staged_pptx = staging_dir / pptx.name
-    staged_pdf = staging_dir / f"{key}.pdf"
+    staged_name = f"{key}-{uuid.uuid4().hex[:12]}"
+    staged_pptx = staging_dir / f"{staged_name}.pptx"
+    staged_pdf = staging_dir / f"{staged_name}.pdf"
     shutil.copy2(pptx, staged_pptx)
-    staged_pdf.unlink(missing_ok=True)
+
+    # PowerPoint can return /var/... for a resolved /private/var/... path.
+    # Accept the short form only if it points to this exact staged file.
+    alternate = staged_pptx
+    if staged_pptx.is_relative_to("/private"):
+        short = Path("/") / staged_pptx.relative_to("/private")
+        if short.exists() and short.samefile(staged_pptx):
+            alternate = short
 
     script = f"""
 set pptxPath to POSIX file {apple_string(str(staged_pptx))}
 set pdfPath to POSIX file {apple_string(str(staged_pdf))}
 set expectedName to {apple_string(staged_pptx.name)}
 set expectedFullName to {apple_string(str(staged_pptx))}
+set alternateFullName to {apple_string(str(alternate))}
 set openedPres to missing value
 set openedName to ""
 set openedFullName to ""
@@ -144,21 +147,18 @@ try
         if postOpenCount is not 1 then
             error "PowerPoint opened " & postOpenCount & " presentations after opening the staged deck; refusing to guess the active document." number -1730
         end if
-        set openedPres to presentation 1
-        set openedName to name of openedPres
+        set candidatePres to presentation 1
+        set openedName to name of candidatePres
         try
-            set openedFullName to full name of openedPres
+            set openedFullName to full name of candidatePres
         end try
-        if openedName contains "Repaired" or openedName is not expectedName then
-            close openedPres saving no
-            set openedPres to missing value
+        if openedName is not expectedName then
             error "PowerPoint opened the deck under an unexpected name, usually because it repaired the file. Expected: " & expectedName & "; opened: " & openedName number -1729
         end if
-        if openedFullName is not "" and openedFullName is not expectedFullName then
-            close openedPres saving no
-            set openedPres to missing value
+        if openedFullName is not "" and openedFullName is not expectedFullName and openedFullName is not alternateFullName then
             error "PowerPoint opened an unexpected file. Expected: " & expectedFullName & "; opened: " & openedFullName number -1731
         end if
+        set openedPres to candidatePres
         save openedPres in pdfPath as save as PDF
         close openedPres saving no
     end tell
@@ -178,7 +178,7 @@ end try
         return {
             "ok": False,
             "stage": "export",
-            "error": f"PowerPoint export timed out after {timeout}s",
+            "error": f"PowerPoint export timed out after {timeout}s. Check access to {staged_pptx}",
             "stagingDir": str(staging_dir),
         }
 
@@ -224,10 +224,6 @@ end try
     else:
         staged_pptx.unlink(missing_ok=True)
         staged_pdf.unlink(missing_ok=True)
-        try:
-            staging_dir.rmdir()
-        except OSError:
-            pass
     return result
 
 
@@ -393,7 +389,8 @@ def main() -> None:
     parser.add_argument("--max-side", type=int, default=3000,
                         help="cap on the raster's long side in px (default 3000; matters for A0 posters, "
                              "the exported PDF is always full size)")
-    parser.add_argument("--staging-dir", type=Path, default=DEFAULT_STAGING)
+    parser.add_argument("--staging-dir", type=Path,
+                        help="project staging folder (default: <out>/staging)")
     parser.add_argument("--timeout", type=int, default=180, help="PowerPoint export timeout per deck")
     parser.add_argument("--delay", type=float, default=2.0, help="Seconds to wait after PowerPoint opens the deck")
     parser.add_argument("--keep-staging", action="store_true", help="Keep staged PPTX/PDF files for debugging")
@@ -402,12 +399,17 @@ def main() -> None:
 
     check_powerpoint_available()
     out_root = args.out.expanduser().resolve()
-    staging_root = args.staging_dir.expanduser().resolve()
+    staging_root = staging_folder(out_root, args.staging_dir)
+    try:
+        staging_root.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        sys.exit(f"Cannot use project staging folder: {error}. "
+                 "Choose a writable --staging-dir inside the project.")
     keys = deck_keys(args.pptx)
     multiple = len(args.pptx) > 1
 
     results = []
-    with powerpoint_automation_lock(staging_root):
+    with powerpoint_automation_lock():
         for pptx, key in zip(args.pptx, keys, strict=True):
             deck_out = out_root / key if multiple else out_root
             result = process_deck(

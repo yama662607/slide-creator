@@ -40,24 +40,9 @@ formatting will silently drift. Change only what was asked.
 
 ### Quality pass on a deck the user already likes
 
-When the user asks to "raise the quality" but keep their layout, work in this
-order. Each step is a small, reviewable edit:
-
-1. **Find problems, change nothing yet**: `verify_deck.py deck.pptx` (the
-   16 pt floor, placeholder text, structure) and
-   `scan_stale_terms.py deck.pptx` (stale years, leftover template terms, `XXX`,
-   Japanese placeholders like 未定).
-2. **Mechanical fixes that keep the layout**: raise sub-floor run sizes to the
-   floor (16 pt) with run-level edits only. Do not move, resize, or restyle
-   shapes to make room; if the larger text overflows, report it and ask.
-3. **Content fixes need the user**: placeholders, stale years, and weak titles
-   are content decisions. Propose the replacement text (for a title, a claim
-   that the deck's own bullets support) and apply it only when the user agrees.
-   Never invent numbers or claims.
-4. **Verify the residual**: `capture_edits.py` must list exactly the changes
-   you made, including font-size changes (it reports `text_props_changed` with
-   `font_size_from` / `font_size_to`). Then check the touched slides in
-   PowerPoint PDF QA, not LibreOffice (see below).
+1. Inspect `verify_deck.py` warnings and `scan_stale_terms.py` findings in context. Compare the rendered slide with the original before changing size or layout.
+2. Correct clear issues within scope. Preserve intentional small labels, consistent comparison layouts and the original meaning. Ask about missing facts only when they block the requested change.
+3. Use `capture_edits.py` to check changes, including `text_props_changed` for font sizes. Inspect the touched slides and any affected neighbors.
 
 ## Step 3 — Guardrail: the deck is a user-owned master
 
@@ -86,7 +71,4 @@ uv run scripts/render_slides.py deck.pptx --slides 3,7 --out qa/ # re-render tou
 uv run scripts/check_video.py deck.pptx --thumb qa/video         # if videos involved
 ```
 
-Use PowerPoint PDF QA (`powerpoint_pdf_qa.py`) before final delivery, as for
-any deck a human will see. `render_slides.py` (LibreOffice) is only a rough
-check: on this Mac it draws no Japanese glyphs, so do not judge Japanese text
-from its PNGs.
+Use [visual QA](qa-checklist.md) for the final inspection. Check for fallback fonts and missing Japanese glyphs.

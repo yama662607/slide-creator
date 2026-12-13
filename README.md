@@ -2,7 +2,23 @@
 
 [English](README.en.md)
 
-コーディングエージェント（Claude Code / Codex / Antigravity / Grok）で PowerPoint（.pptx）を作成・編集・検査するためのスキルです。新しい資料や大きな組み直しでは、Markdown / HTML のストーリーボードで構成と内容を確かめてから .pptx を作ります。LaTeX から PowerPoint ネイティブの数式への変換、動画の埋め込み、アニメーション、A0 の学術ポスター、人が PowerPoint で手直しした内容を安全に取り込む往復編集に対応しています。
+コーディングエージェント（Claude Code / Codex / Antigravity / Grok）で PowerPoint（.pptx）を作成・編集・検査するためのスキルです。内容に合わせて作り方を選び、直接 .pptx を作れます。構成を一緒に検討するときは、Markdown / HTML のプレビューも使えます。LaTeX から PowerPoint ネイティブの数式への変換、動画の埋め込み、アニメーション、A0 の学術ポスター、人が PowerPoint で手直しした内容を安全に取り込む往復編集に対応しています。
+
+## 依頼例
+
+- 「この実験結果を明日の進捗報告用に5枚にまとめて。デザインはおまかせ」
+- 「最初に図を全面に見せ、続く3枚は同じ軸と配置で条件別に比較して」
+- 「構成を一緒に検討したいので、まずHTMLのプレビューだけ作って」
+
+## 検証と v0.5 への移行
+
+`uv run skills/slide-creator/scripts/verify_deck.py deck.pptx --receipt qa.json` でファイルを検査します。構造の破損や参照切れはエラーです。文字サイズや同じ配置の反復など、意図で判断が変わる項目は警告として報告します。表示の確認には実際のレンダリングも必要です。
+
+**自動処理で警告も失敗にしたい場合は `--strict` を追加してください。** JSON の `passed` は選択した判定基準の結果です。エラーは `problems`、警告は `warnings` に入ります。[検証の詳細](skills/slide-creator/references/qa-checklist.md)
+
+## PowerPointで表示を確認する
+
+資料のプロジェクトを作業ディレクトリにして、`uv run "$SKILL_DIR/scripts/powerpoint_pdf_qa.py" deck.pptx` を実行します。`SKILL_DIR` はインストール先のスキルディレクトリです。ファイルアクセスの確認を減らすため、作業コピーと変換中のPDFは既定で `qa/powerpoint-pdf/staging` に置きます。保存先を指定するときもプロジェクト内のフォルダを使います。環境によっては確認が出るため、再実行の前にPDFが生成済みか確かめてください。
 
 ## インストール
 
@@ -34,6 +50,8 @@ acm skill install https://github.com/yama662607/slide-creator/tree/main/skills/s
 
 エージェントに確認しながら入れたい場合は、[install/README.md](install/README.md) のインストールガイドを全文コピーして、自分のエージェントに渡してください。ガイドには、変更前の確認、バックアップ、検証、ロールバックの手順が含まれています。
 
+付属のPythonスクリプトは `uv` で実行します。JSで作成する場合やLaTeX変換には `bun` を使います。LaTeX変換の初回には `skills/slide-creator/scripts/omml` で `bun install` を実行します。動画処理には `ffmpeg` と `ffprobe`、PowerPointのPDF出力にはMac版PowerPointを使います。
+
 ## 構成
 
 ```
@@ -47,14 +65,16 @@ tests/                  依存のないテストと、fixture を使ったスモ
 ## 開発
 
 ```bash
-python3 scripts/generate_install_docs.py          # README や docs/ を変えたら必ず再生成する
-python3 scripts/generate_install_docs.py --check
-python3 scripts/check_install_docs.py
-python3 -m unittest discover -s tests -p "test_*.py"
+uv run python scripts/generate_install_docs.py          # README や docs/ を変えたら必ず再生成する
+uv run python scripts/generate_install_docs.py --check
+uv run python scripts/check_install_docs.py
+uv run python -m unittest discover -s tests -p "test_*.py"
 uv run tests/runtime_smoke.py
+uv run tests/verification_smoke.py
+uv run tests/browser_smoke.py                    # 任意。Chrome が必要です
 claude plugin validate .
 ```
 
-リリースは `catalog/*.json` の `release` と `scripts/check_install_docs.py` の `EXPECTED_RELEASE` を揃えて上げ、ガイドを再生成してからタグ（`vX.Y.Z`）を打ちます。変更履歴は [CHANGELOG.md](CHANGELOG.md) にあります。ライセンスは MIT です。
+リリースは `catalog/*.json` の `release`、各プラグインのバージョン、`scripts/check_install_docs.py` の `EXPECTED_RELEASE` を揃えて上げ、ガイドを再生成してからタグ（`vX.Y.Z`）を打ちます。変更履歴は [CHANGELOG.md](CHANGELOG.md) にあります。ライセンスは MIT です。
 
 v0.4.0 までは [yama662607/agent-tools](https://github.com/yama662607/agent-tools) で公開していました。履歴とタグはこのリポジトリに引き継いでいます。

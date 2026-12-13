@@ -1,28 +1,58 @@
 {
   "files": [
     {
+      "path": ".agents/plugins/marketplace.json",
+      "sha256": "11ed8bec2ed052c366782ecaa0ad88fffa7148047f6b3154bfe6ef7f50e2c56b",
+      "size": 358
+    },
+    {
+      "path": ".antigravity-plugin/plugin.json",
+      "sha256": "6d05703ffc02c002c4e3aa0e98e2ad16656f1e84877c242521e9400b6466f8da",
+      "size": 747
+    },
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "sha256": "7a7b4a37b467bcc7eddc2ed4a850b66dbd55a71b837ff4ea894d8e9c8186fb67",
+      "size": 658
+    },
+    {
+      "path": ".claude-plugin/plugin.json",
+      "sha256": "06eec6ad0d6035414aec61555d1c0706107160dd2a73cbdb1a2f6164cf35557f",
+      "size": 591
+    },
+    {
+      "path": ".codex-plugin/plugin.json",
+      "sha256": "88a43344a4fa5d28d590cb88967985f0ab227458eeb6c0a030c2967d6ef55cc0",
+      "size": 972
+    },
+    {
       "path": ".github/workflows/install-lint.yml",
-      "sha256": "c5b5cd9e2209c5b8e6f967fc94fa143c2a56eeebaa40fa76d406e8cc903d9456",
-      "size": 1420
+      "sha256": "cb9526835ededd9a63a1d327a7680e1b0f675d5cd848287b4ce86c62e751051a",
+      "size": 1541
+    },
+    {
+      "path": "README.en.md",
+      "sha256": "1f6888ec2b9f64049b11f8cc4f6e5a4a44a1f3c422441b319f77d7f07ab77143",
+      "size": 4334
     },
     {
       "path": "README.md",
-      "sha256": "5e9d304a4f45502ce602bb557794ae059778b07f99e2378d9b4671880cb642c6",
-      "size": 3169
+      "sha256": "a43a2e2a7efd806c41e1480e86e5840a02a6b24008f32a3cce4f7383aba9afbf",
+      "size": 5300
     },
     {
       "path": "catalog/bundles.json",
-      "sha256": "153398022e6f45f0418018b5c582358a7a8d7420cae9c2be6dd581dafb1f7ebe",
+      "sha256": "ff21b49b28ad2a2d05a082b14e3382d2b5ed828f865fa3c9ebccf37f1d907b28",
       "size": 129
     },
     {
       "path": "catalog/mcp.json",
-      "sha256": "c60b84f4c3d8db024d10b63712f47c9c1e0fa4875ef42273a874d8bb742205ef",
+      "sha256": "e9cc897300e4b9b7be5888b69883ea47a1f29ef3284965ea690142ce19a5270e",
       "size": 133
     },
     {
       "path": "catalog/skills.json",
-      "sha256": "28ef72faa61ef44cda300302db39ae1709c1c5406e7538bf3070e322e824bd78",
+      "sha256": "1eb22154d94606b5810a7970cb681259f90002bcc1b5d88df5256ab84ac3b8cb",
       "size": 4635
     },
     {
@@ -92,33 +122,33 @@
     },
     {
       "path": "install/README.md",
-      "sha256": "7a69aae6bcad01ac098e91ba7c1e62eb56538aa32e49fe5cca49177b18b26df0",
+      "sha256": "db7b93cd94d90a4e734e63b2627a323f12e0698cf6389f4dd7ae137286a5d3ac",
       "size": 1316
     },
     {
       "path": "install/ROLLBACK.md",
-      "sha256": "137dac3bfd5d5ce84dba21b181aec5722307f8c2eaafe527ae70ce90047efe16",
+      "sha256": "fcc77a7f94c52e09883b86692aa794954c91aed6b4a00ddef767db6f0b47a5e7",
       "size": 919
     },
     {
       "path": "install/skills/slide-creator.md",
-      "sha256": "a1bf49791120623821f787baef99cc550c33af8cf1f6618648dc2211445245c3",
+      "sha256": "1681f829fad79d3f073186695aea1cc57325cdbd2c1df4c4733289c085ffc50d",
       "size": 4871
     },
     {
       "path": "scripts/check_install_docs.py",
-      "sha256": "e7b5737f2abacba0a63a0bb6c053609a9c970b4804f50847178eda88928350a9",
-      "size": 7468
+      "sha256": "a9b2c6232084b54c2ad4753661bddbaf5ff11fffad3a8c8fdc4f08fb49cf7b94",
+      "size": 7854
     },
     {
       "path": "scripts/generate_install_docs.py",
-      "sha256": "6777c579f27295bbd41624308d9948578fdb4aba002049e1507dc8d8bee319fb",
-      "size": 11417
+      "sha256": "40c6ed7a81d2ee2a3b4c116433354769b4783be231f91aab9511aeeedd95b11f",
+      "size": 11558
     },
     {
       "path": "skills/slide-creator/SKILL.md",
-      "sha256": "a30640073d3d0c6e8f6ab0548bc38c974e8091abe813b0da6c46131dfeeac3da",
-      "size": 7944
+      "sha256": "07c43975332dd925bba9d04012711f1fccf44ae6b172bf93667b796ffb5be14a",
+      "size": 4263
     },
     {
       "path": "skills/slide-creator/assets/html-mock/example.json",
@@ -132,13 +162,13 @@
     },
     {
       "path": "skills/slide-creator/assets/html-mock/mock.css",
-      "sha256": "8bad9a870813f0f94404cc8ed3b0ac9755cae3d1bc50c7445058ba6637385c0d",
-      "size": 5761
+      "sha256": "5a4f94d2c8a9e189915919b877feac935396d3e739b3cc2be7f80592e9edca9e",
+      "size": 6045
     },
     {
       "path": "skills/slide-creator/assets/html-mock/mock.js",
-      "sha256": "a133ecab3e08c5c05eb88d06b7b95688f6703dd092626e7fc6635464493d9c74",
-      "size": 3320
+      "sha256": "21ae676726257537add42830a6dd3e56757242ab06e95842afb1aae6fb774b14",
+      "size": 3198
     },
     {
       "path": "skills/slide-creator/assets/html-mock/viewer.html",
@@ -166,11 +196,6 @@
       "size": 1049
     },
     {
-      "path": "skills/slide-creator/references/ai-smell-lexicon.md",
-      "sha256": "5b85dddcaf0d720358e71cd54771f78e05789b133a22757da602e7367a81ba32",
-      "size": 5952
-    },
-    {
       "path": "skills/slide-creator/references/animations.md",
       "sha256": "0af94ac484866ebf0ca040dcdac426fb71cb57f28b61ca779f9769d6ec838334",
       "size": 5118
@@ -182,23 +207,18 @@
     },
     {
       "path": "skills/slide-creator/references/content-planning.md",
-      "sha256": "9f3d9e6ea7d50054e31a7834fbfbbe57b3141d888ef25a03d159b44c5edced85",
-      "size": 6108
+      "sha256": "462dbaab04b53ea0e6bb198ae0b852eea0a50b772746acf469185e3499a46829",
+      "size": 2100
     },
     {
       "path": "skills/slide-creator/references/creating.md",
-      "sha256": "edc1a5332335536f3bc35278405356767dc5eb96864fe999d392377916428f85",
-      "size": 10787
-    },
-    {
-      "path": "skills/slide-creator/references/design-principles.md",
-      "sha256": "5106a3cc845f728f4cb54075c5e9358ef9b77834c6bf7d85df72004aade3a3af",
-      "size": 6961
+      "sha256": "dc0b8c668a529b14c6bb55daf3026d435c77ff66300f8eda99e910efa6af06a1",
+      "size": 8229
     },
     {
       "path": "skills/slide-creator/references/design-profiles.md",
-      "sha256": "ee4e9ef9063c9eb171f838bdcfdda0416d5948f21ebb48618e1c3cf70710493a",
-      "size": 19698
+      "sha256": "ee3e002ac57adc80d0d665a4cf1e9a4df6b1915818c1d4445772de6bf7de7a4d",
+      "size": 1368
     },
     {
       "path": "skills/slide-creator/references/editing.md",
@@ -207,38 +227,28 @@
     },
     {
       "path": "skills/slide-creator/references/equations.md",
-      "sha256": "409f7c1b948d874b5725da65a21fa276ee3e8b7cdde0863fb462cfc1537a5038",
-      "size": 4425
+      "sha256": "01e29b986d8db0948f3e82d478a0d1f4564ffe51e82eac979b140e1fa78d9033",
+      "size": 4570
     },
     {
       "path": "skills/slide-creator/references/html-mock.md",
-      "sha256": "9dfaab56490cae85a5a0639aad28cf24a8c3761d0283358dcff63b8e0de87608",
-      "size": 8615
+      "sha256": "5de95266634454e68b0b240b4aa630d88b172cdec1a568a501f9d611cbb752ae",
+      "size": 6087
     },
     {
       "path": "skills/slide-creator/references/improving-existing-decks.md",
-      "sha256": "3ec0a6b6e3286bcf1ac790c5c9078c6631ba2cf8ce5bdf6a59adfce2be87d580",
-      "size": 4402
-    },
-    {
-      "path": "skills/slide-creator/references/layout-rules.md",
-      "sha256": "13b2b577d9ed473e785fd8ea76d72a9cfafaf761394a55af36ebec3960ca4b6a",
-      "size": 5606
+      "sha256": "9dcb809e325fbb9d002ba20228db82ac52fa5c183bd439617e69a43ab26445ce",
+      "size": 3626
     },
     {
       "path": "skills/slide-creator/references/poster.md",
-      "sha256": "dbab0962699bf72086dff688858eb3e04aa5356eb6405e4f8d2ffe423a8ce99a",
-      "size": 17041
-    },
-    {
-      "path": "skills/slide-creator/references/pre-build-dialogue.md",
-      "sha256": "2b5ed25c0118341994bf0e479a366f8b2dbdada82fa995d4810d9a8b04245b0e",
-      "size": 3189
+      "sha256": "f5efc29e8d6c82379a455c9da3600fc7474f4c470de82ae4ead30b7bcec8b93c",
+      "size": 13732
     },
     {
       "path": "skills/slide-creator/references/qa-checklist.md",
-      "sha256": "d33b1406dc39e277ee77bc1ed89f8ca7b474624c4ffe12cf76e2269e27fa261c",
-      "size": 20373
+      "sha256": "b23cbeecc1062fa566da97609f79d56d4e2957c78539b283b7e17ea7c589e2a9",
+      "size": 3269
     },
     {
       "path": "skills/slide-creator/references/roundtrip.md",
@@ -247,13 +257,13 @@
     },
     {
       "path": "skills/slide-creator/references/template-following.md",
-      "sha256": "3727db68e87888e0cd503476388e64378df90c686aee26d2c79b576e32f50049",
-      "size": 4793
+      "sha256": "5330cfbd820fa5273dfefd3980bb53a6736e3f8bb63773cfafa403e87ee2e40a",
+      "size": 4688
     },
     {
       "path": "skills/slide-creator/references/text-readability.md",
-      "sha256": "0bb2f5c3f8b2d9cc8a2c13324c9fba33df4a1bbda4f2a5ba8c5ae8d657ae05b6",
-      "size": 7583
+      "sha256": "510aa556825f06bdfab19e07eb8986b75912a9337593ab27f7bed2e869ff0137",
+      "size": 7376
     },
     {
       "path": "skills/slide-creator/references/video.md",
@@ -262,8 +272,8 @@
     },
     {
       "path": "skills/slide-creator/references/visual-exhibits.md",
-      "sha256": "77fdf0f685d060fb6126964dc87ed45aaf2027fb4dd954fbd317054ef564f65e",
-      "size": 6327
+      "sha256": "7644648333163b9a6c5e671204b76424506183184e75b941447d6aee44fe1706",
+      "size": 1330
     },
     {
       "path": "skills/slide-creator/scripts/add_equation.py",
@@ -282,8 +292,8 @@
     },
     {
       "path": "skills/slide-creator/scripts/build_mock.py",
-      "sha256": "17effb2b260eb4f9e45b16a3c298d8787d9f7da9482db45060237ee2f5f5bb7d",
-      "size": 12280
+      "sha256": "e5a828e1cebd667ca4ea1be578c4dfe7f2be0c02731484fcc10c854c7848a284",
+      "size": 13491
     },
     {
       "path": "skills/slide-creator/scripts/capture_edits.py",
@@ -342,8 +352,8 @@
     },
     {
       "path": "skills/slide-creator/scripts/poster_check.py",
-      "sha256": "c0bba545db5dcb3411906503e972e423bbcd7407f6aab4a24e8de220150689f9",
-      "size": 14220
+      "sha256": "9a86f34b2d3007d27b1af17466fc025b125d9e7f332ee0a511315b2f6782e022",
+      "size": 13017
     },
     {
       "path": "skills/slide-creator/scripts/poster_scaffold.mjs",
@@ -352,18 +362,18 @@
     },
     {
       "path": "skills/slide-creator/scripts/powerpoint_pdf_qa.py",
-      "sha256": "b014be29ba197ca2c83b9d5aead77be86fccbb76b179cb6eec6e0e769de28e4d",
-      "size": 15733
+      "sha256": "531f00acc0a4bc9cab16cf9801c8627315d76a7b2b4c6fe0a6177ee45bb5754a",
+      "size": 16176
     },
     {
       "path": "skills/slide-creator/scripts/render_mock.py",
-      "sha256": "3e062cdba8f4467e3b2c8fc781170c934e17721d72497b75b5df4a3e3ebf984f",
-      "size": 7072
+      "sha256": "5a08e51a8998fe5d7855d07e7699407b887e4e73cb0a207836354f75696f2468",
+      "size": 8153
     },
     {
       "path": "skills/slide-creator/scripts/render_slides.py",
-      "sha256": "c59b892734f78c6f10354d5a1019684a2a5bf66115561641cb5359710a3456a1",
-      "size": 4229
+      "sha256": "495987b8978996bf46872fb4007dace99dd8c53f1793376ff87589302af3d798",
+      "size": 4253
     },
     {
       "path": "skills/slide-creator/scripts/reveal_equation.py",
@@ -392,8 +402,8 @@
     },
     {
       "path": "skills/slide-creator/scripts/text_readability.py",
-      "sha256": "ec1d717ceceb09d73a8f7ae24a153b647422fd5b4029302f1e1543052f6efaff",
-      "size": 8495
+      "sha256": "0c4696f5bc808cd9465f444121ac791d185c0b33e8dadf22a04a82e7f5eeef90",
+      "size": 8550
     },
     {
       "path": "skills/slide-creator/scripts/text_style.py",
@@ -402,11 +412,11 @@
     },
     {
       "path": "skills/slide-creator/scripts/verify_deck.py",
-      "sha256": "d8193356deb2aa6ce6fa0fd70e64a048a85ea267f8824df831bb24ed0ea54590",
-      "size": 23775
+      "sha256": "d27b04bc38889fa90b8c25d37e859d866729405666b72e44b3b0272498d233e5",
+      "size": 19769
     }
   ],
-  "release": "v0.4.2",
+  "release": "v0.5.0",
   "repository": "https://github.com/yama662607/slide-creator",
   "schema_version": 1,
   "self_hash_excluded": "install/MANIFEST.json"

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_RELEASE = "v0.4.2"
+EXPECTED_RELEASE = "v0.5.0"
 REQUIRED_TARGET_OS = {"macos", "linux", "windows"}
 
 SECRET_PATTERNS = [
@@ -95,7 +95,12 @@ def check_catalog() -> int:
         if not (ROOT / agent["target_doc"]).is_file():
             return fail(f"missing target doc: {agent['target_doc']}")
     for path in ("catalog/mcp.json", "catalog/bundles.json"):
-        load_json(path)
+        if load_json(path).get("release") != EXPECTED_RELEASE:
+            return fail(f"{path} release must be {EXPECTED_RELEASE}")
+    for directory in (".claude-plugin", ".codex-plugin", ".antigravity-plugin"):
+        path = f"{directory}/plugin.json"
+        if load_json(path).get("version") != EXPECTED_RELEASE.removeprefix("v"):
+            return fail(f"{path} version must match {EXPECTED_RELEASE}")
     return 0
 
 

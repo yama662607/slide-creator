@@ -1,30 +1,6 @@
-# Creating Decks from Scratch (pptxgenjs)
+# Building directly with PptxGenJS
 
-Use pptxgenjs (MIT, actively maintained) via bun. Write a build script and
-keep it next to the output — regeneration must always be one command.
-
-## Before coding
-
-First complete the content plan in [content-planning.md](content-planning.md)
-and render the HTML storyboard in [html-mock.md](html-mock.md). Inspect the
-flow and evidence, then make adopted changes in the shared source. For a
-mock-only request, stop before writing PPTX code.
-
-Write the visual quality plan from design-profiles.md in the build notes:
-profile, visual motif, palette roles, and slide-family rhythm. Let the build
-script read the same titles, text, figures, tables, and LaTeX used by the
-mock; do not maintain separate handwritten copies. Then define the native
-PPTX layout constants and helpers that implement the reviewed content.
-
-**Layout Variety & Monotony Prevention**:
-- Never use the same layout silhouette on adjacent slides unless they are an intentional comparison pair.
-- Cap generic two-column text slides at **maximum 1 slide per deck** (Mck-ppt experience: two_column_text Overuse).
-- Vary layout families across content slides: figure+takeaway, structured table, equation derivation, metric callouts, timeline.
-- verify_deck.py mechanically rejects decks with 3+ consecutive slides sharing identical shape silhouettes.
-
-Every content slide should have a dominant proof object. If a slide has only
-prose, either move the prose to speaker notes, turn it into a diagram/table,
-or split it into a discussion/decision slide with an explicit ask.
+This is one implementation option. Use it for a native PowerPoint build when it fits the project. If an outline or mock already exists, reuse its content and evidence. A direct build can start from the supplied material or custom code.
 
 ## Project setup
 
@@ -75,9 +51,7 @@ imported round-trip coordinates already include the final width.
 - **Color values**: use six-character hex strings without `#`. Do not encode
   opacity in an eight-character hex string; use the library's transparency or
   opacity fields.
-- **Native editable lists only**: never prefix text with "•", "-", "1.",
-  "1)", or circled numbers to fake a list. Also do not draw separate number
-  chips/icons when the content is semantically a bullet or numbered list.
+- **Editable lists**: prefer native markers for ordinary lists.
   Use pptxgenjs paragraph options so PowerPoint owns the marker:
   `{ text: "...", options: { bullet: true, breakLine: true } }` items in an
   array. Sub-levels: `indentLevel: 1`. Numbered lists:
@@ -116,42 +90,9 @@ imported round-trip coordinates already include the final width.
 - **Slide numbers**: `pres.defineSlideMaster` with `slideNumber` or
   `slide.slideNumber = {x, y}`.
 
-## Structure for reuse
-
-Define your layout constants once, build helper functions per layout family,
-and drive slides from a plain data array. That keeps next week's edit to a
-data change:
-
-```javascript
-const M = 0.5;                       // margin
-const W = 10 - 2 * M;                // final content width (SC_16X9)
-function claimFigureSlide(pres, { claim, figPath, caption }) {
-  const s = pres.addSlide();
-  s.addText(claim, singleLineTitleOptions({ x: M, y: 0.3, w: W - 0.125, h: 0.7, fontSize: 26 }, 10));
-  s.addImage({ path: figPath, x: 1.2, y: 1.15, w: 7.6, h: 3.6, sizing: { type: "contain", w: 7.6, h: 3.6 } });
-  s.addText(caption, japaneseTextOptions({ x: 1.2, y: 4.85, w: 7.6, h: 0.4, fontSize: 18, color: "666666", italic: true }));
-  return s;
-}
-```
-
-Define the palette as named roles, not raw colors scattered through the file:
-
-```javascript
-const C = {
-  ink: "1A1A1A",
-  paper: "FFFFFF",
-  deep: "1B2A4A",
-  highlight: "D55E00",
-  muted: "666666",
-};
-```
-
-Use the role names consistently. A stray color literal in the middle of a
-slide usually means the design system has drifted.
-
 ## Round-trip-ready source
 
-When the user may refine the PPTX manually, use the managed block convention
+For automated round-trip synchronization, use the managed block convention
 from [roundtrip.md](roundtrip.md). The rest of the build script can stay normal
 JavaScript, but the slide data that should be patched later must live in the
 strict JSON-compatible block and every generated shape needs a stable
@@ -191,7 +132,7 @@ for (const [slideIdx, slideSpec] of deckSpec.slides.entries()) {
         ...box,
         fontSize: shape.fontSize ?? 22,
         fontFace: JP,
-        color: C.ink,
+        color: "1A1A1A",
       });
     }
   }
@@ -234,7 +175,7 @@ cleanup happen consistently. Use pptxgenjs `addMedia` for online video links
 (`type:"online"`) or a deliberate quick WIP only. For **equations, local
 embedded videos, autoplay, transitions, and shape animations**, finish the
 pptxgenjs build first, then apply `add_equation.py` / `add_video.py` /
-`animate.py` to the written file. Follow the Build Order in SKILL.md.
+`animate.py` to the written file. Inspect the static output before adding animations.
 
 Name shapes you intend to animate (`objectName` option) so they are easy to
 identify with `animate.py shapes`.

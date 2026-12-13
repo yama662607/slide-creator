@@ -1,7 +1,7 @@
 {
   "name": "slide-creator",
-  "version": "0.4.2",
-  "description": "Create, inspect, and edit PowerPoint (.pptx) decks with storyboard review, native equations, embedded videos, animations, and academic posters.",
+  "version": "0.5.0",
+  "description": "Create, inspect, and edit PowerPoint (.pptx) decks with optional storyboard previews, native equations, embedded videos, animations, and academic posters.",
   "author": {
     "name": "yama662607",
     "url": "https://github.com/yama662607"

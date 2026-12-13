@@ -69,7 +69,7 @@ def main() -> None:
 
     import pypdfium2 as pdfium
 
-    with tempfile.TemporaryDirectory(prefix="render_slides_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="render_slides_", dir=args.out.resolve()) as tmp:
         proc = subprocess.run(
             [soffice, "--headless", "--convert-to", "pdf",
              "--outdir", tmp, str(args.deck)],

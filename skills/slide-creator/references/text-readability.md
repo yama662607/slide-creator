@@ -1,9 +1,6 @@
-# Japanese fonts, title reserve, and the 16pt gate
+# Japanese fonts, title reserve and text size review
 
-Use this reference when creating Japanese text or handling a font-size failure
-from `verify_deck.py`. The gate is a lower safety floor, not a promise that a
-slide is readable. Body text should normally be 18–24pt; keep the visual QA
-and genre guidance in [qa-checklist.md](qa-checklist.md).
+Choose type for the viewing distance and slide size. Start around 18–24pt for projected body text, then inspect the result. The static 16pt warning is a prompt to check legibility.
 
 ## Japanese text in pptxgenjs
 
@@ -94,22 +91,21 @@ uv run scripts/verify_deck.py deck.pptx
 uv run scripts/verify_deck.py deck.pptx --font-size-exceptions text-exceptions.json
 ```
 
-All non-empty native slide text defaults to a **16pt minimum**, including
+The 16pt review threshold covers native slide text, including
 table cells, nested groups, field text and the paragraph base size used by
 `add_equation.py` for OMML equations.
-Exactly 16pt passes; 15.99pt fails. The checker resolves run and paragraph
+Sizes below 16pt trigger a warning. The checker resolves run and paragraph
 sizes, list levels, layout/master placeholder defaults, master text styles
-and presentation defaults. Saved `normAutofit/fontScale` is included. An
-unresolved or invalid size fails instead of being assumed safe. Blank
+and presentation defaults. Saved `normAutofit/fontScale` is included. Unresolved sizes warn. Invalid style values fail. Blank
 paragraphs and end-paragraph insertion formatting are not visible text.
 
-Failures identify slide number, shape ID/name, paragraph, table cell when
+Findings identify slide number, shape ID/name, paragraph, table cell when
 applicable, effective size and a text sample. Correct the source and rebuild.
 Shorten or split body content when it cannot fit at a readable size.
 
-### Small auxiliary text needs an exact exception
+### Optional exceptions for reviewed small labels
 
-Keep a small JSON file beside the build script. This is a font-size exception
+To suppress a known small-label warning, supply a JSON file. This is a font-size exception
 list, not a deck manifest:
 
 ```json
@@ -131,18 +127,17 @@ shape. Roles are `page-number`, `source`, `axis-label`, `auxiliary-label`.
 The reason is mandatory. Duplicate entries, missing/ambiguous targets,
 unknown fields and a `body` role fail verification. The checker prints each
 small exempted run with its role and reason. Exceptions only waive size;
-all other structural checks still apply, and unknown sizes still fail.
+all other checks still apply. Unknown sizes still warn.
 
 Split body text and auxiliary text into separate shapes; a shape exception
 covers all its text, including all cells if the shape is a table. A caption
 or condition required to understand the claim belongs to readable content.
-Do not call it an auxiliary label just to bypass a failure. Pass the same
-exception file at PACKAGE and final VERIFY. No role is inferred from a small
+Use the same exception file for successive checks. No role is inferred from a small
 size, bottom-of-slide position, name substring or slide-number field.
 
-### What this gate cannot establish
+### Limits of static inspection
 
-The gate reads native text stored on slides and its supported style
+The checker reads native text stored on slides and its supported style
 inheritance. It does not measure image/SVG text, chart-owned labels, SmartArt,
 standalone text objects owned by a layout/master, WordArt rendering, or font
 availability. Internal OMML run/control formatting and sub/superscripts,

@@ -1,4 +1,4 @@
-"""Static 16pt floor for native slide text and tables (no rendering or mutation)."""
+"""Static 16pt review threshold for native slide text and tables (no rendering or mutation)."""
 import json
 from pathlib import Path
 
@@ -131,53 +131,59 @@ def _text_bodies(shape):
                     yield f" cell {row_idx},{col_idx}", cell.text_frame._txBody
 
 
-def check_text_sizes(prs, exceptions: list[dict]) -> tuple[list[str], list[str]]:
-    issues, exempted = [], []
+def text_paragraphs(prs, slide, shape):
+    """Yield cell label, paragraph number, element, and (text, effective pt) pairs."""
+    inherited, style_kind = _inherited_bodies(shape, slide)
+    master = _find(slide.slide_layout.slide_master._element, f"p:txStyles/p:{style_kind}")
+    default = _find(prs._element, "p:defaultTextStyle")
+    for label, body in _text_bodies(shape):
+        scale = _font_scale([body, *inherited])
+        for index, para in enumerate(body.findall("a:p", NS), 1):
+            defaults = _size_defaults(para, body, inherited, master, default)
+            segments = []
+            for node in para:
+                if node.tag in {f"{{{NS['a']}}}r", f"{{{NS['a']}}}fld"}:
+                    text = _find(node, "a:t")
+                    if text is not None and (text.text or "").strip():
+                        size = _font_size(_find(node, "a:rPr"), defaults)
+                        segments.append((text.text, None if size is None else size * scale))
+            # Inspect the equation's base size, not its intrinsic sub/superscripts.
+            math_text = "".join(node.text or "" for node in para.findall(".//m:t", NS))
+            if math_text.strip():
+                size = _font_size(None, defaults)
+                segments.append((math_text, None if size is None else size * scale))
+            yield label, index, para, segments
+
+
+def check_text_sizes(prs, exceptions: list[dict], scale=1):
+    issues, exempted, errors = [], [], []
     allowlist = {(entry["slide"], entry["shape"]): entry for entry in exceptions}
     matches = {key: 0 for key in allowlist}
-    default_style = _find(prs._element, "p:defaultTextStyle")
     for slide_idx, slide in enumerate(prs.slides, 1):
         for shape in _shapes(slide.shapes):
-            inherited, style_kind = _inherited_bodies(shape, slide)
-            master_style = _find(slide.slide_layout.slide_master._element, f"p:txStyles/p:{style_kind}")
             key = (slide_idx, shape.name)
             matched_text = False
-            for cell_label, body in _text_bodies(shape):
-                for para_idx, para in enumerate(body.findall("a:p", NS), 1):
-                    segments = []
-                    for node in para:
-                        if node.tag in {f"{{{NS['a']}}}r", f"{{{NS['a']}}}fld"}:
-                            text = _find(node, "a:t")
-                            if text is not None and (text.text or "").strip():
-                                segments.append((text.text, _find(node, "a:rPr")))
-                    # Inspect the equation's base size, not its intrinsic sub/superscripts.
-                    math_text = "".join(node.text or "" for node in para.findall(".//m:t", NS))
-                    if math_text.strip():
-                        segments.append((math_text, None))
-                    if not segments:
-                        continue
-                    matched_text = True
-                    where = f"slide {slide_idx}, shape {shape.shape_id} {shape.name!r}{cell_label}, paragraph {para_idx}"
-                    try:
-                        defaults = _size_defaults(para, body, inherited, master_style, default_style)
-                        scale = _font_scale([body, *inherited])
-                        sizes = [(text, _font_size(props, defaults)) for text, props in segments]
-                        for text, size in sizes:
-                            sample = " ".join(text.split())[:60]
-                            if size is None:
-                                issues.append(f"{where}: unresolved font size for {sample!r}; set an explicit size")
-                            elif size * scale + 1e-9 < MIN_FONT_PT:
-                                message = f"{where}: {size * scale:g}pt < {MIN_FONT_PT}pt for {sample!r}"
-                                if key in allowlist:
-                                    entry = allowlist[key]
-                                    exempted.append(f"{message} ({entry['role']}: {entry['reason']})")
-                                else:
-                                    issues.append(message)
-                    except ValueError as error:
-                        issues.append(f"{where}: invalid font size/style: {error}")
+            location = f"slide {slide_idx}, shape {shape.shape_id} {shape.name!r}"
+            try:
+                for label, index, _, segments in text_paragraphs(prs, slide, shape):
+                    where = f"{location}{label}, paragraph {index}"
+                    for text, size in segments:
+                        matched_text = True
+                        sample = " ".join(text.split())[:60]
+                        if size is None:
+                            issues.append(f"{where}: unresolved font size for {sample!r}")
+                        elif size * scale + 1e-9 < MIN_FONT_PT:
+                            message = f"{where}: {size * scale:g}pt < {MIN_FONT_PT}pt for {sample!r}"
+                            if key in allowlist:
+                                entry = allowlist[key]
+                                exempted.append(f"{message} ({entry['role']}: {entry['reason']})")
+                            else:
+                                issues.append(message)
+            except ValueError as error:
+                errors.append(f"{location}: invalid font size/style: {error}")
             if key in matches and matched_text:
                 matches[key] += 1
     for key, count in matches.items():
         if count != 1:
-            issues.append(f"font-size exception {key}: matched {count} text shapes; expected exactly one")
-    return issues, exempted
+            errors.append(f"font-size exception {key}: matched {count} text shapes; expected exactly one")
+    return issues, exempted, errors

@@ -2,7 +2,23 @@
 
 [日本語](README.md)
 
-An agent skill for creating, inspecting, and editing PowerPoint (.pptx) decks with a coding agent (Claude Code, Codex, Antigravity, Grok). For new decks and broad restructuring, the narrative and content are reviewed as Markdown/HTML storyboards before the .pptx is built. It supports native PowerPoint equations from LaTeX, embedded videos, animations, A0 academic posters, and safe round trips when a person edits the deck by hand in PowerPoint.
+An agent skill for creating, inspecting, and editing PowerPoint (.pptx) decks with a coding agent (Claude Code, Codex, Antigravity, Grok). Build directly in the requested format, or use an optional Markdown/HTML preview for collaborative planning. It supports native PowerPoint equations from LaTeX, embedded videos, animations, A0 academic posters, and safe round trips when a person edits the deck by hand in PowerPoint.
+
+## Example requests
+
+- Turn these results into five slides for tomorrow’s lab meeting. Choose the design.
+- Start with a full-page figure. Compare the next three conditions with identical axes and layout.
+- Create only an HTML preview so we can review the structure together.
+
+## Verification and migration to v0.5
+
+Run `uv run skills/slide-creator/scripts/verify_deck.py deck.pptx --receipt qa.json`. Broken structure and unresolved references fail. Findings that require judgment, such as repeated layouts or small type, produce warnings. Inspect the rendered slides separately.
+
+**Add `--strict` if your automation should also fail on warnings.** The JSON field `passed` reflects the selected policy. Errors are in `problems` and advisory findings are in `warnings`. See [verification details](skills/slide-creator/references/qa-checklist.md).
+
+## PowerPoint preview
+
+From the presentation project, run `uv run "$SKILL_DIR/scripts/powerpoint_pdf_qa.py" deck.pptx` with `SKILL_DIR` pointing to the installed skill. The staged copy and PDF stay in `qa/powerpoint-pdf/staging` by default to reduce file access prompts. Keep custom output and staging paths inside the project. If prompted, check whether a valid PDF was already created before retrying.
 
 ## Install
 
@@ -32,13 +48,13 @@ grok plugin install https://github.com/yama662607/slide-creator --trust
 acm skill install https://github.com/yama662607/slide-creator/tree/main/skills/slide-creator
 ```
 
-After installing, run `bun install` once in `skills/slide-creator/scripts/omml` (used for equations).
+For LaTeX conversion, run `bun install` once in `skills/slide-creator/scripts/omml` (used for equations).
 
 To install with step-by-step confirmation by your agent, copy a whole guide from [install/README.md](install/README.md) and give it to your agent. The guides include the pre-change check, backup, verification, and rollback steps.
 
 ## Requirements
 
-- `uv` and `bun`
+- `uv` for bundled Python scripts, `bun` for JavaScript builds and LaTeX conversion
 - Microsoft PowerPoint for Mac for the high-fidelity PDF check (LibreOffice is a read-only fallback)
 - `ffmpeg` and `ffprobe` for video
 
@@ -55,11 +71,13 @@ tests/                  dependency-free tests and fixture smoke tests
 ## Development
 
 ```bash
-python3 scripts/generate_install_docs.py          # regenerate after editing README or docs/
-python3 scripts/generate_install_docs.py --check
-python3 scripts/check_install_docs.py
-python3 -m unittest discover -s tests -p "test_*.py"
+uv run python scripts/generate_install_docs.py          # regenerate after editing README or docs/
+uv run python scripts/generate_install_docs.py --check
+uv run python scripts/check_install_docs.py
+uv run python -m unittest discover -s tests -p "test_*.py"
 uv run tests/runtime_smoke.py
+uv run tests/verification_smoke.py
+uv run tests/browser_smoke.py                    # optional, requires Chrome
 claude plugin validate .
 ```
 

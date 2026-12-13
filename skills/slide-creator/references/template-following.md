@@ -2,9 +2,7 @@
 
 When the user supplies a template or existing deck whose look must be
 preserved (lab template, conference template, corporate format), the design
-system is **inherited, not designed**. This mode overrides
-design-profiles.md's visual system entirely — the template IS the visual
-system. Phrases that route here: 「このテンプレで」「この形式に合わせて」
+system comes from the supplied file. Phrases that route here: 「このテンプレで」「この形式に合わせて」
 「研究室のフォーマット」, or any attached pptx presented as a starting point.
 
 ## The contract: clone-and-edit, never rebuild

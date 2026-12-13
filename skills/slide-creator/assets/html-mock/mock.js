@@ -6,19 +6,22 @@ const checksList = document.getElementById("checks-list");
 let current = 0;
 function openChecks() {
   if (!checksDialog || !checksList) return;
-  checksList.innerHTML = "";
-  let prevIntensity = "";
+  checksList.replaceChildren();
   pages.forEach((page, index) => {
     const slide = page.querySelector(".slide");
-    const title = (slide.querySelector(".heading")?.textContent || "(no title)").trim();
-    const intensity = slide.dataset.intensity || "medium";
     const li = document.createElement("li");
-    const warn = intensity === "strong" && prevIntensity === "strong" ? " [連続strong注意]" : "";
-    li.innerHTML = `<span class="badge badge-${intensity}">${intensity}</span> <span class="chk-title"></span><span class="chk-warn">${warn}</span>`;
-    li.querySelector(".chk-title").textContent = title;
-    li.onclick = () => { checksDialog.close(); showSlide(index); };
+    const button = document.createElement("button");
+    const intensity = slide.dataset.intensity;
+    if (intensity) {
+      const badge = document.createElement("span");
+      badge.className = "badge badge-" + intensity;
+      badge.textContent = intensity;
+      button.append(badge);
+    }
+    button.append(slide.dataset.title || slide.dataset.slideId);
+    button.onclick = () => { checksDialog.close(); showSlide(index); };
+    li.append(button);
     checksList.appendChild(li);
-    prevIntensity = intensity;
   });
   if (!checksDialog.open) checksDialog.showModal();
 }

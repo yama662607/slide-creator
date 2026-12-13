@@ -6,6 +6,7 @@
 """Cross-platform smoke test for slide-creator's read-only utility scripts."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -22,7 +23,8 @@ SCRIPTS = ROOT / "skills" / "slide-creator" / "scripts"
 
 def run(script: str, *args: object, expected: int = 0) -> subprocess.CompletedProcess:
     command = ["uv", "run", "--quiet", str(SCRIPTS / script), *map(str, args)]
-    result = subprocess.run(command, capture_output=True, text=True, cwd=ROOT)
+    result = subprocess.run(command, capture_output=True, encoding="utf-8", cwd=ROOT,
+                            env={**os.environ, "PYTHONUTF8": "1"})
     if result.returncode != expected:
         raise AssertionError(
             f"{script} returned {result.returncode}, expected {expected}\n"

@@ -31,9 +31,20 @@ INSPECT = """
     const body = slide.querySelector(".content");
     const bounds = body.getBoundingClientRect();
     const title = slide.querySelector(".heading");
-    const titleRect = title.getBoundingClientRect();
-    check(titleRect, slide.getBoundingClientRect(), id + ": title outside slide");
-    if (titleRect.bottom > bounds.top - tolerance) issues.push(id + ": title enters content area");
+    if (title) {
+      const range = document.createRange();
+      range.selectNodeContents(title.querySelector("h2"));
+      for (const rect of range.getClientRects()) {
+        check(rect, slide.getBoundingClientRect(), id + ": title outside slide");
+        if (bounds.height && rect.bottom > bounds.top - tolerance) issues.push(id + ": title enters content area");
+      }
+    }
+    for (const node of [title, body]) {
+      if (node && node.offsetHeight && parseFloat(getComputedStyle(node.querySelector("h2") || node).fontSize) < 16 * 96 / 72 - .01) {
+        warnings.push(id + ": review text below 16pt");
+      }
+    }
+    const textAreas = [];
     for (const block of body.querySelectorAll(".block")) {
       const blockBounds = block.getBoundingClientRect();
       check(blockBounds, bounds, id + ": block outside content area");
@@ -43,13 +54,23 @@ INSPECT = """
         const range = document.createRange();
         range.selectNodeContents(walker.currentNode);
         for (const rect of range.getClientRects()) {
+          if (slide.classList.contains("layout-free")) {
+            if (textAreas.some(([other, r]) => other !== block &&
+                Math.min(r.right, rect.right) - Math.max(r.left, rect.left) > tolerance &&
+                Math.min(r.bottom, rect.bottom) - Math.max(r.top, rect.top) > tolerance)) {
+              warnings.push(id + ": text overlaps between blocks");
+            }
+            textAreas.push([block, rect]);
+          }
           check(rect, bounds, id + ": text outside content area");
           check(rect, blockBounds, id + ": text outside its block");
         }
       }
       for (const img of block.querySelectorAll("img")) {
         if (!img.complete || !img.naturalWidth) issues.push(id + ": image failed to load");
-        check(img.getBoundingClientRect(), bounds, id + ": image outside content area");
+        const imageRect = img.getBoundingClientRect();
+        if (!imageRect.width || !imageRect.height) issues.push(id + ": image has zero area");
+        check(imageRect, bounds, id + ": image outside content area");
       }
     }
     // Check two-column vertical imbalance: 2 side-by-side blocks where one column leaves >120px empty gap and <40% height of the other.
@@ -97,7 +118,7 @@ def render_mock(source: Path, out: Path, channel: str = "chrome") -> dict:
         page.set_viewport_size({"width": max(1440, math.ceil(width + 80)),
                                 "height": max(1100, math.ceil(height + 80))})
         # Inspect and capture unscaled slides; scaling would hide small overflows.
-        page.add_style_tag(content=".overview{display:block}.page{width:var(--slide-w)!important}"
+        page.add_style_tag(content=".checks-fab{display:none}.overview{display:block}.page{width:var(--slide-w)!important}"
                                     ".page .slide{transform:none!important}")
         inspect_result = page.evaluate(INSPECT)
         issues = inspect_result["issues"]
@@ -106,6 +127,7 @@ def render_mock(source: Path, out: Path, channel: str = "chrome") -> dict:
         for index in range(len(metadata["slide_ids"])):
             slides.nth(index).screenshot(path=str(out / f"slide-{index + 1:02d}.png"))
         page.reload()
+        page.add_style_tag(content=".checks-fab{display:none}")
         page.evaluate("() => window.mockReady")
         page.set_viewport_size({"width": 1440, "height": 1100})
         for start in range(0, len(metadata["slide_ids"]), 9):
